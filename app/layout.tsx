@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Providers } from './providers';
 
-const SITE = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+// tolerate a missing https:// so a typo in the setting can never break the build
+const RAW = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').trim().replace(/\/+$/, '');
+const SITE = /^https?:\/\//i.test(RAW) ? RAW : `https://${RAW}`;
 const SHARE = { images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Zyva: follow the best traders, trade in one tap' }] };
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),   // makes the share-image link absolute, which X, Telegram and WhatsApp need

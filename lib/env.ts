@@ -22,7 +22,7 @@ export const env = {
   get dexscreenerUrl() { return opt('DEXSCREENER_API_URL', 'https://api.dexscreener.com'); },
   get geckoUrl() { return opt('GECKOTERMINAL_API_URL', 'https://api.geckoterminal.com/api/v2'); },
   get rugcheckUrl() { return opt('RUGCHECK_API_URL', 'https://api.rugcheck.xyz/v1'); },
-  get appUrl() { return opt('NEXT_PUBLIC_APP_URL', 'http://localhost:3000'); },
+  get appUrl() { const u = opt('NEXT_PUBLIC_APP_URL', 'http://localhost:3000').trim().replace(/\/+$/, ''); return /^https?:\/\//i.test(u) ? u : `https://${u}`; },
   get adminEmails(): string[] { return opt('ZYVA_ADMIN_EMAILS').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean); },
   get vapidPublic() { return opt('NEXT_PUBLIC_VAPID_PUBLIC_KEY'); },
   get vapidPrivate() { return opt('VAPID_PRIVATE_KEY'); },
