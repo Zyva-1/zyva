@@ -1,0 +1,33 @@
+import type { Metadata, Viewport } from 'next';
+import './globals.css';
+import { Providers } from './providers';
+
+const SITE = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+const SHARE = { images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Zyva: follow the best traders, trade in one tap' }] };
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE),   // makes the share-image link absolute, which X, Telegram and WhatsApp need
+  title: { default: 'Zyva — social crypto trading', template: '%s · Zyva' },
+  openGraph: { type: 'website', siteName: 'Zyva', title: 'Zyva: trade crypto in one tap, follow the traders who win', description: 'Non-custodial social crypto trading. Swap Solana tokens in one tap and see every fee before you confirm.', ...SHARE },
+  twitter: { card: 'summary_large_image', title: 'Zyva: trade crypto in one tap, follow the traders who win', description: 'Non-custodial social crypto trading. Swap Solana tokens in one tap and see every fee before you confirm.', images: ['/og.png'] },
+  manifest: '/manifest.webmanifest',
+  icons: { icon: '/favicon.png', apple: '/apple-touch-icon.png' },
+  description: 'Trade Solana tokens in one tap, track your PnL, and follow verified traders.',
+};
+// Every page depends on runtime auth/env, so never prerender at build time.
+export const dynamic = 'force-dynamic';
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#04061a' };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800&display=swap" />
+      </head>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}

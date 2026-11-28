@@ -1,0 +1,14 @@
+node_modules
+.next
+.env
+.env.local
+coverage
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+.DS_Store
+.cloud.md5
+.mac-sums.txt
+Claude outputs
+*.tgz
+.env*.local

@@ -1,0 +1,136 @@
+{
+ "pk": "0xabababababababababababababababababababababababababababababababab",
+ "address": "0xe239cdc5fbe977a8a141B72194D3CF8c41bC5BC6",
+ "cases": [
+  {
+   "kind": "l1",
+   "name": "order",
+   "action": {
+    "type": "order",
+    "orders": [
+     {
+      "a": 3,
+      "b": true,
+      "p": "61275",
+      "s": "0.0123",
+      "r": false,
+      "t": {
+       "limit": {
+        "tif": "Ioc"
+       }
+      }
+     },
+     {
+      "a": 5,
+      "b": false,
+      "p": "172.48",
+      "s": "12.5",
+      "r": true,
+      "t": {
+       "limit": {
+        "tif": "Ioc"
+       }
+      }
+     }
+    ],
+    "grouping": "na",
+    "builder": {
+     "b": "0x1234567890abcdef1234567890abcdef12345678",
+     "f": 50
+    }
+   },
+   "nonce": 1700000000123,
+   "sig": {
+    "r": "0xe9dd619a19cc65a32caf82484e7f88929c6c262d2bdfc1eda056bfcbfe858244",
+    "s": "0x641b7e8e32e493e2570f46b047b04119ec0cef39c1ec12d48fae4e5fe6cdfb18",
+    "v": 28
+   }
+  },
+  {
+   "kind": "l1",
+   "name": "cancel",
+   "action": {
+    "type": "cancel",
+    "cancels": [
+     {
+      "a": 3,
+      "o": 987654321
+     }
+    ]
+   },
+   "nonce": 1700000000456,
+   "sig": {
+    "r": "0xd18f9483d338a7336350e2d22c7806f2bb05a226f6759acb4854dcf93bd8e5f3",
+    "s": "0x68ef664db9d2343965670ddd1bf61690c41532b82f38f6a0414cd830dad0f9ba",
+    "v": 28
+   }
+  },
+  {
+   "kind": "l1",
+   "name": "leverage",
+   "action": {
+    "type": "updateLeverage",
+    "asset": 3,
+    "isCross": false,
+    "leverage": 7
+   },
+   "nonce": 1700000000789,
+   "sig": {
+    "r": "0xde63cc8de235b30e0bdb6a2af3c15521f4af4e13ae318c68a9ec48a2c0b952c8",
+    "s": "0x32d7ddd0e822ceb7916ec856b890f374ef5c97f81518a981d3d7b0c5e6a79bd2",
+    "v": 27
+   }
+  },
+  {
+   "kind": "user",
+   "name": "withdraw3",
+   "action": {
+    "type": "withdraw3",
+    "destination": "0x1234567890abcdef1234567890abcdef12345678",
+    "amount": "25.5",
+    "time": 1700000001000,
+    "signatureChainId": "0x66eee",
+    "hyperliquidChain": "Mainnet"
+   },
+   "sig": {
+    "r": "0x8c630e8bd42ed289c8bc865895bc39fd55e85f98953bca14b0cd307e9cc4e8f1",
+    "s": "0x1ec61d52aec3c34cf2fa6c756745aadc9ef3b9f6cb37889c4f98d7a934a68304",
+    "v": 28
+   }
+  },
+  {
+   "kind": "user",
+   "name": "approveBuilderFee",
+   "action": {
+    "type": "approveBuilderFee",
+    "maxFeeRate": "0.05%",
+    "builder": "0x1234567890abcdef1234567890abcdef12345678",
+    "nonce": 1700000002000,
+    "signatureChainId": "0x66eee",
+    "hyperliquidChain": "Mainnet"
+   },
+   "sig": {
+    "r": "0xbc2c94387ac823f76ec05361880f6cb4d87d63e1a841b2c817f88177a51d4f6c",
+    "s": "0x6bf04beb89c27c478f1aceeb239ad5542a644a1ad74451b29d94f7af72a6454",
+    "v": 27
+   }
+  },
+  {
+   "kind": "user",
+   "name": "approveAgent",
+   "action": {
+    "type": "approveAgent",
+    "agentAddress": "0x1234567890abcdef1234567890abcdef12345678",
+    "agentName": "zyva",
+    "nonce": 1700000003000,
+    "signatureChainId": "0x66eee",
+    "hyperliquidChain": "Mainnet"
+   },
+   "sig": {
+    "r": "0x3436fe562ed7fd725614936d91d69aa3778ef253d918a4c515522cb964823aa4",
+    "s": "0x7686a81cc2abc757f70724433b1d1c264569101e6ade41b06a9e07c2b1f51e4d",
+    "v": 27
+   }
+  }
+ ]
+}

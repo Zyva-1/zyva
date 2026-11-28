@@ -1,0 +1,60 @@
+/* Landing page only. Motion is CSS-driven; every animation switches off for people who prefer reduced motion. */
+.lp { --lp-ease: cubic-bezier(.2,.7,.2,1); }
+.lp-grid { background-image: linear-gradient(rgba(143,154,201,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(143,154,201,.08) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%); }
+.lp-glow { position: absolute; border-radius: 9999px; filter: blur(90px); pointer-events: none; }
+
+.lp-reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--lp-ease), transform .8s var(--lp-ease); transition-delay: var(--d, 0ms); will-change: opacity, transform; }
+.lp-reveal.in { opacity: 1; transform: none; }
+.lp-reveal-l { opacity: 0; transform: translateX(-36px); transition: opacity .9s var(--lp-ease), transform .9s var(--lp-ease); transition-delay: var(--d, 0ms); }
+.lp-reveal-r { opacity: 0; transform: translateX(36px); transition: opacity .9s var(--lp-ease), transform .9s var(--lp-ease); transition-delay: var(--d, 0ms); }
+.lp-reveal-l.in, .lp-reveal-r.in { opacity: 1; transform: none; }
+
+@keyframes lp-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@keyframes lp-float2 { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(10px) rotate(1deg); } }
+@keyframes lp-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes lp-draw { to { stroke-dashoffset: 0; } }
+@keyframes lp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lp-pulse { 0%,100% { opacity: .5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.35); } }
+@keyframes lp-pop { 0% { opacity: 0; transform: translateY(14px) scale(.96); } 100% { opacity: 1; transform: none; } }
+@keyframes lp-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes lp-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes lp-spin { to { transform: rotate(360deg); } }
+@keyframes lp-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.lp-float { animation: lp-float 7s ease-in-out infinite; }
+.lp-float2 { animation: lp-float2 9s ease-in-out infinite; }
+.lp-marquee { animation: lp-marquee 48s linear infinite; }
+.lp-marquee:hover { animation-play-state: paused; }
+.lp-live { animation: lp-pulse 1.8s ease-in-out infinite; }
+
+/* chart line draws itself when its section scrolls into view */
+.lp-line { stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+.in .lp-line, .lp-line.in { animation: lp-draw 2.4s var(--lp-ease) .2s forwards; }
+.lp-area { opacity: 0; }
+.in .lp-area { animation: lp-fade 1.4s ease 1s forwards; }
+.lp-candle { transform-origin: bottom; transform: scaleY(0); }
+.in .lp-candle { animation: lp-grow .7s var(--lp-ease) forwards; animation-delay: calc(var(--i) * 28ms + 200ms); }
+.lp-bar { transform-origin: left; transform: scaleX(0); }
+.in .lp-bar { animation: lp-fill 1.2s var(--lp-ease) forwards; animation-delay: var(--d, 300ms); }
+.lp-stack > * { opacity: 0; }
+.in .lp-stack > * { animation: lp-pop .7s var(--lp-ease) forwards; }
+.in .lp-stack > *:nth-child(2) { animation-delay: .18s; }
+.in .lp-stack > *:nth-child(3) { animation-delay: .36s; }
+.in .lp-stack > *:nth-child(4) { animation-delay: .54s; }
+.in .lp-stack > *:nth-child(5) { animation-delay: .72s; }
+
+.lp-win { border-radius: 1.25rem; border: 1px solid rgba(255,255,255,.1); background: linear-gradient(180deg, rgba(14,20,56,.96), rgba(7,10,32,.98)); box-shadow: 0 24px 60px -30px rgba(0,0,0,.6); }
+.lp-card { border-radius: 1.5rem; border: 1px solid rgba(255,255,255,.08); background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.015)); box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.lp-card-h { transition: transform .35s var(--lp-ease), border-color .35s, background .35s; }
+.lp-card-h:hover { transform: translateY(-5px); border-color: rgba(163,181,255,.35); }
+details.lp-faq > summary { list-style: none; cursor: pointer; }
+details.lp-faq > summary::-webkit-details-marker { display: none; }
+details.lp-faq[open] .lp-plus { transform: rotate(45deg); }
+.lp-plus { transition: transform .3s var(--lp-ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-reveal, .lp-reveal-l, .lp-reveal-r { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .lp-float, .lp-float2, .lp-marquee, .lp-live,   .lp-line { stroke-dashoffset: 0 !important; animation: none !important; }
+  .lp-area, .lp-stack > * { opacity: 1 !important; animation: none !important; }
+  .lp-candle, .lp-bar { transform: none !important; animation: none !important; }
+}
