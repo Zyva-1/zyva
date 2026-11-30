@@ -17,7 +17,7 @@ import { useDash } from './dash-store';
 import { useMultichain } from './use-multichain';
 
 const SOL_MINT = 'So11111111111111111111111111111111111111112';
-const BTC_MINT = '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh';  // known up front, so the chart and trade panel load at the same time as the market list instead of after it
+
 const SORTS = [['default', 'Default'], ['gainers', 'Top gainers'], ['losers', 'Top losers'], ['price', 'Price']] as const;
 
 function Spark({ closes, up }: { closes: number[]; up: boolean }) {
@@ -36,13 +36,15 @@ export function DesktopDashboard() {
   const [tab, setTab] = useState<'markets' | 'details'>('markets');
   const [sort, setSort] = useState<(typeof SORTS)[number][0]>('default');
   const pf = useQuery({ queryKey: ['portfolio'], queryFn: () => api<any>('/portfolio'), refetchInterval: 15_000 });
-  const majors = useQuery({ queryKey: ['majors'], queryFn: () => api<{ tokens: any[] }>('/markets/majors'), staleTime: 30_000, retry: false });
+  const majors = useQuery({ queryKey: ['majors'], queryFn: () => api<{ tokens: any[]; reference?: any[] }>('/markets/majors'), staleTime: 30_000, retry: false });
   const trend = useQuery({ queryKey: ['trending'], queryFn: () => api<{ tokens: any[] }>('/trending'), staleTime: 30_000, retry: false });
 
   const mc = useMultichain();
   const mj = majors.data?.tokens ?? [];
   const by = (s: string) => mj.find((x) => x.symbol === s);
-  const chosen = (picked ? mj.find((x) => x.mint === picked) ?? { mint: picked, symbol: '', imageUrl: null } : by('BTC') ?? { mint: BTC_MINT, symbol: 'BTC', imageUrl: null }) as any;
+  // Bitcoin and Ethereum are not on Solana: they are shown with their real price only, and swapped for real through Cross-chain.
+  const refs = (majors.data?.reference ?? []).map((x: any) => ({ ...x, reference: true }));
+  const chosen = (picked ? mj.find((x) => x.mint === picked) ?? { mint: picked, symbol: '', imageUrl: null } : by('SOL') ?? { mint: SOL_MINT, symbol: 'SOL', imageUrl: null }) as any;
   const info = useQuery({ queryKey: ['token', chosen?.mint], queryFn: () => api<any>(`/tokens/${chosen!.mint}`), enabled: !!chosen });
   const sym: string = info.data?.token?.symbol ?? chosen?.symbol ?? '';
   // Searching or picking a token jumps to its details; clearing it returns to the Markets list.
@@ -62,12 +64,12 @@ export function DesktopDashboard() {
 
   const rows = useMemo(() => {
     const n = (v: any) => Number(v) || 0;
-    const all = [...mj.filter((x) => x.symbol !== 'USDT'), ...(trend.data?.tokens ?? []).slice(0, 8)].slice(0, 40);
+    const all = [...refs, ...mj.filter((x) => x.symbol !== 'USDT'), ...(trend.data?.tokens ?? []).slice(0, 8)].slice(0, 40);
     if (sort === 'gainers') all.sort((a, b) => n(b.change24h) - n(a.change24h));
     if (sort === 'losers') all.sort((a, b) => n(a.change24h) - n(b.change24h));
     if (sort === 'price') all.sort((a, b) => n(b.priceUsd) - n(a.priceUsd));
     return all;
-  }, [mj, trend.data, sort]);
+  }, [mj, refs.length, trend.data, sort]);
   // Previews wait a moment so the main chart and trade panel get the browser's connections first, then ask again while a line is still being prepared.
   const [sparksOn, setSparksOn] = useState(false);
   useEffect(() => { const t = setTimeout(() => setSparksOn(true), 1500); return () => clearTimeout(t); }, []);
@@ -101,7 +103,7 @@ export function DesktopDashboard() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Dashboard</h1>
         <div className="flex gap-2">
-          {(['BTC', 'ETH', 'SOL'] as const).map((s) => { const x = by(s); return x ? <span key={s} className="chip !px-4 !py-1.5 text-sm"><b>{s}</b> <span className={`num ${pnlClass(x.change24h)}`}>{fmtPct(x.change24h)}</span></span> : null; })}
+          {(['BTC', 'ETH', 'SOL'] as const).map((s) => { const x = by(s) ?? refs.find((r: any) => r.symbol === s); return x ? <span key={s} className="chip !px-4 !py-1.5 text-sm"><b>{s}</b> <span className={`num ${pnlClass(x.change24h)}`}>{fmtPct(x.change24h)}</span></span> : null; })}
         </div>
       </div>
 
@@ -131,7 +133,7 @@ export function DesktopDashboard() {
         <section className="min-w-0 [&>.card]:h-full">
           {chosen ? <PriceChart key={chosen.mint} mint={chosen.mint} compact header={
             <div className="mb-3 flex items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-2 font-semibold"><TokenAvatar src={info.data?.token?.logo ?? chosen?.imageUrl} symbol={sym || '?'} size={32} /><span className="truncate">{sym || 'Statistics'}{info.data?.token?.name && <span className="ml-2 text-sm font-normal text-muted">{info.data.token.name}</span>}</span><CopyMint mint={chosen.mint} className="shrink-0" /></div>
-              <div className="flex shrink-0 gap-1 rounded-full bg-white/[.06] p-1">{(['BTC', 'ETH', 'SOL'] as const).map((s) => <button key={s} onClick={() => pick(by(s)?.mint ?? null)} className={`rounded-full px-4 py-1 text-xs font-semibold ${sym === s ? 'bg-white text-bg' : 'text-muted hover:text-white'}`}>{s}</button>)}</div></div>} />
+              <div className="flex shrink-0 gap-1 rounded-full bg-white/[.06] p-1">{(['SOL', 'JUP', 'BONK'] as const).map((s) => <button key={s} onClick={() => pick(by(s)?.mint ?? null)} className={`rounded-full px-4 py-1 text-xs font-semibold ${sym === s ? 'bg-white text-bg' : 'text-muted hover:text-white'}`}>{s}</button>)}</div></div>} />
             : (majors.isError || (majors.isSuccess && mj.length === 0))
               ? <div className="card flex h-full min-h-[390px] flex-col items-center justify-center gap-3 p-6 text-center"><p className="font-semibold">Market data is not loading</p><p className="max-w-xs text-xs text-muted">The price feed did not answer. Check your connection and try again.</p><button className="btn-ghost !px-6 !py-2 text-sm" onClick={() => majors.refetch()}>Try again</button></div>
               : <Skeleton className="h-full min-h-[390px] rounded-3xl" />}
@@ -172,11 +174,11 @@ export function DesktopDashboard() {
               const up = Number(r.change24h) >= 0;
               return (
                 <li key={r.mint} className="grid grid-cols-[minmax(160px,1.4fr)_1fr_130px_1fr_100px] items-center gap-3 py-3 hover:bg-white/[.03]">
-                  <Link href={`/trade/${r.mint}`} className="flex items-center gap-3"><TokenAvatar src={r.imageUrl} symbol={r.symbol} size={34} /><span><span className="block font-semibold">{r.symbol}</span><span className="block text-xs text-muted">{r.name}</span></span></Link>
+                  {r.reference ? <button onClick={() => useSheet.getState().open('swap')} className="flex items-center gap-3 text-left"><TokenAvatar src={r.imageUrl} symbol={r.symbol} size={34} /><span><span className="block font-semibold">{r.symbol}</span><span className="block text-xs text-muted">{r.name}</span></span></button> : <Link href={`/trade/${r.mint}`} className="flex items-center gap-3"><TokenAvatar src={r.imageUrl} symbol={r.symbol} size={34} /><span><span className="block font-semibold">{r.symbol}</span><span className="block text-xs text-muted">{r.name}</span></span></Link>}
                   <span className="num font-semibold">{fmtPrice(r.priceUsd)}</span>
                   <Spark closes={closes} up={up} />
                   <span className={`num text-sm font-semibold ${pnlClass(r.change24h)}`}>{fmtPct(r.change24h)}</span>
-                  <span className="flex justify-end"><button onClick={() => useSwapSheet.getState().open(r.mint, 'buy')} className="rounded-full bg-brand px-5 py-1.5 text-xs font-bold text-bg hover:brightness-110">Trade</button></span>
+                  <span className="flex justify-end"><button onClick={() => (r.reference ? useSheet.getState().open('swap') : useSwapSheet.getState().open(r.mint, 'buy'))} className="rounded-full bg-brand px-5 py-1.5 text-xs font-bold text-bg hover:brightness-110">{r.reference ? 'Swap' : 'Trade'}</button></span>
                 </li>);
             })}
           </ul>
