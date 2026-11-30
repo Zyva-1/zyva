@@ -11,7 +11,7 @@ import { PriceChart } from '@/components/token/PriceChart';
 import { TradePanel } from '@/components/trade/TradePanel';
 import { useTrade } from '@/components/trade/store';
 import { useHideBalances } from '@/lib/client/privacy-store';
-import { useSheet } from '@/components/wallet/sheet-store';
+import { useSheet, openCoin } from '@/components/wallet/sheet-store';
 import { useSwapSheet } from '@/components/trade/swap-sheet-store';
 import { useDash } from './dash-store';
 import { useMultichain } from './use-multichain';
@@ -116,7 +116,7 @@ export function DesktopDashboard() {
           <ul className="mt-4 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1 [scrollbar-width:thin]">
             {holdings.slice(0, 8).map((h: any) => (
               <li key={h.key}>
-                <button onClick={() => useSheet.getState().open(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(h.sheetSymbol ?? '') ? 'sell' : 'deposit', { symbol: h.sheetSymbol ?? h.symbol, name: h.name, logo: h.logo })} className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-1 text-left hover:bg-white/10" aria-label={`${h.name}: sell, deposit or withdraw`}>
+                <button onClick={() => openCoin({ symbol: h.sheetSymbol ?? h.symbol, name: h.name, logo: h.logo })} className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-1 text-left hover:bg-white/10" aria-label={`${h.name}: swap, deposit or withdraw`}>
                   <TokenAvatar src={h.logo} symbol={h.symbol} size={36} />
                   <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{h.name}</span><span className="block text-xs text-white/60">{h.symbol}</span></span>
                   <span className="num text-sm font-semibold">{m(fmtUsd(h.usd))}</span>
@@ -174,11 +174,11 @@ export function DesktopDashboard() {
               const up = Number(r.change24h) >= 0;
               return (
                 <li key={r.mint} className="grid grid-cols-[minmax(160px,1.4fr)_1fr_130px_1fr_100px] items-center gap-3 py-3 hover:bg-white/[.03]">
-                  {r.reference ? <button onClick={() => useSheet.getState().open('swap')} className="flex items-center gap-3 text-left"><TokenAvatar src={r.imageUrl} symbol={r.symbol} size={34} /><span><span className="block font-semibold">{r.symbol}</span><span className="block text-xs text-muted">{r.name}</span></span></button> : <Link href={`/trade/${r.mint}`} className="flex items-center gap-3"><TokenAvatar src={r.imageUrl} symbol={r.symbol} size={34} /><span><span className="block font-semibold">{r.symbol}</span><span className="block text-xs text-muted">{r.name}</span></span></Link>}
+                  {r.reference ? <button onClick={() => useSheet.getState().open('swap', { symbol: r.symbol, name: r.name })} className="flex items-center gap-3 text-left"><TokenAvatar src={r.imageUrl} symbol={r.symbol} size={34} /><span><span className="block font-semibold">{r.symbol}</span><span className="block text-xs text-muted">{r.name}</span></span></button> : <Link href={`/trade/${r.mint}`} className="flex items-center gap-3"><TokenAvatar src={r.imageUrl} symbol={r.symbol} size={34} /><span><span className="block font-semibold">{r.symbol}</span><span className="block text-xs text-muted">{r.name}</span></span></Link>}
                   <span className="num font-semibold">{fmtPrice(r.priceUsd)}</span>
                   <Spark closes={closes} up={up} />
                   <span className={`num text-sm font-semibold ${pnlClass(r.change24h)}`}>{fmtPct(r.change24h)}</span>
-                  <span className="flex justify-end"><button onClick={() => (r.reference ? useSheet.getState().open('swap') : useSwapSheet.getState().open(r.mint, 'buy'))} className="rounded-full bg-brand px-5 py-1.5 text-xs font-bold text-bg hover:brightness-110">{r.reference ? 'Swap' : 'Trade'}</button></span>
+                  <span className="flex justify-end"><button onClick={() => (r.reference ? useSheet.getState().open('swap', { symbol: r.symbol, name: r.name }) : useSwapSheet.getState().open(r.mint, 'buy'))} className="rounded-full bg-brand px-5 py-1.5 text-xs font-bold text-bg hover:brightness-110">Trade</button></span>
                 </li>);
             })}
           </ul>

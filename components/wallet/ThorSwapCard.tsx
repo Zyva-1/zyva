@@ -13,12 +13,12 @@ const BUY = [...SELL.map(([c, s, l]) => [c, s, `${s} (${l})`]), ['ethereum', 'ET
 interface Q { id: string; fromSymbol: string; toSymbol: string; amount: string; expectedOut: number; minOut: number; feeUsd: number; slippageBps: number; etaSec: number; warning?: string; hashes: string[]; expiresAt: number }
 
 /** Sells Bitcoin, Litecoin, Dogecoin, XRP or Tron for another coin, paid to your own Zyva wallet. */
-export function ThorSwapCard() {
+export function ThorSwapCard({ startFrom }: { startFrom?: string } = {}) {
   const qc = useQueryClient();
   const { user } = useUser();
   const { signRawHash } = useSignRawHash();
   const stepUp = useStepUp();
-  const [from, setFrom] = useState('bitcoin:BTC'), [to, setTo] = useState('ethereum:USDC'), [amount, setAmount] = useState('');
+  const [from, setFrom] = useState(startFrom ?? 'bitcoin:BTC'), [to, setTo] = useState('ethereum:USDC'), [amount, setAmount] = useState('');
   const [q, setQ] = useState<Q | null>(null), [done, setDone] = useState<string | null>(null);
   const [fc, fs] = from.split(':'), [tc, ts] = to.split(':');
   const acct = () => {

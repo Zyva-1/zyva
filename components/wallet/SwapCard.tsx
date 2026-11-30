@@ -21,7 +21,10 @@ const human = (raw: string, d: number) => (Number(raw) / 10 ** d).toLocaleString
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function SwapCard() {
-  const [mode, setMode] = useState<'evm' | 'other'>('evm');
+  // Opened from a coin: Bitcoin, Litecoin, Dogecoin, XRP and Tron start on the "Bitcoin, XRP, Tron" side; Ethereum-network coins on the other.
+  const tapped = useSheet((s) => s.coin?.symbol);
+  const THOR_CHAIN: Record<string, string> = { BTC: 'bitcoin', LTC: 'litecoin', DOGE: 'dogecoin', XRP: 'xrp', TRX: 'tron' };
+  const [mode, setMode] = useState<'evm' | 'other'>(tapped && THOR_CHAIN[tapped] ? 'other' : 'evm');
   if (DEMO) return <p className="rounded-xl border border-white/10 bg-white/[.04] p-4 text-sm">Swaps are not available in the demo.</p>;
   return (
     <div className="space-y-3">
@@ -29,7 +32,7 @@ export function SwapCard() {
       <div className="grid grid-cols-2 gap-1 rounded-xl bg-white/[.05] p-1 text-sm">
         {([['evm', 'Ethereum networks'], ['other', 'Bitcoin, XRP, Tron…']] as const).map(([k, l]) => <button key={k} type="button" onClick={() => setMode(k)} className={`rounded-lg py-2 ${mode === k ? 'bg-white/10 font-semibold' : 'text-muted'}`}>{l}</button>)}
       </div>
-      {mode === 'evm' ? <SwapReal /> : <ThorSwapCard />}
+      {mode === 'evm' ? <SwapReal /> : <ThorSwapCard startFrom={tapped && THOR_CHAIN[tapped] ? `${THOR_CHAIN[tapped]}:${tapped}` : undefined} />}
     </div>);
 }
 

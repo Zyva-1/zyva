@@ -8,7 +8,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Empty, ErrorNote, Skeleton, TokenAvatar } from '@/components/ui/bits';
 import { Icon } from '@/components/ui/Icon';
 import { useHideBalances } from '@/lib/client/privacy-store';
-import { useSheet } from '@/components/wallet/sheet-store';
+import { useSheet, openCoin } from '@/components/wallet/sheet-store';
 import { useDesktop } from '@/lib/client/use-desktop';
 import { DesktopDashboard } from '@/components/home/DesktopDashboard';
 import { useMultichain } from '@/components/home/use-multichain';
@@ -95,7 +95,7 @@ function MobileHome() {
             <ul>
               {assets.slice(0, 2).map((a) => a.mint
                 ? <Row key={a.key} href={`/trade/${a.mint}`} symbol={a.symbol} logo={a.logo} sub={m(a.amountText)} price={m(fmtUsd(a.usd))} ch={a.ch} />
-                : <li key={a.key}><button onClick={() => useSheet.getState().open('deposit', a.sheet)} className="flex w-full items-center gap-3 rounded-2xl px-2 py-2.5 text-left hover:bg-white/[.05]">
+                : <li key={a.key}><button onClick={() => openCoin(a.sheet)} className="flex w-full items-center gap-3 rounded-2xl px-2 py-2.5 text-left hover:bg-white/[.05]">
                     <TokenAvatar src={a.logo} symbol={a.symbol} size={44} />
                     <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{a.symbol}</span><span className="num block truncate text-xs text-muted">{m(a.amountText)}</span></span>
                     <span className="num font-semibold">{m(fmtUsd(a.usd))}</span></button></li>)}
@@ -135,7 +135,7 @@ function MobileHome() {
               {CHIPS.map(([k, l]) => <button key={k} onClick={() => setChip(k)} className={`chip shrink-0 !px-4 !py-1.5 ${chip === k ? 'chip-on' : ''}`}>{l}</button>)}
             </div>
             {(chip === 'crypto' ? majors.isLoading : trend.isLoading) ? <Skeleton className="h-64" /> : tokens.length === 0 ? <Empty title="No tokens right now" hint="Try again in a moment." /> : (
-              <ul>{chip === 'crypto' && (majors.data?.reference ?? []).map((k: any) => <Row key={`ref-${k.symbol}`} onClick={() => useSheet.getState().open('swap')} symbol={k.symbol} logo={k.imageUrl} sub={`${k.name} · tap to swap across networks`} price={fmtPrice(k.priceUsd)} ch={k.change24h == null ? null : Number(k.change24h)} />)}{tokens.map((k: any) => <Row key={k.pool ?? k.mint} href={`/trade/${k.mint}`} symbol={k.symbol} logo={k.imageUrl} sub={k.wrapped ? `${k.name} · wrapped on Solana` : chip === 'crypto' ? `${k.name} · Vol ${fmtCompact(k.volume24h)}` : `Vol ${fmtCompact(k.volume24h)} · Liq ${fmtCompact(k.liquidityUsd)}`} price={fmtPrice(k.priceUsd)} ch={k.change24h == null ? null : Number(k.change24h)} />)}</ul>)}
+              <ul>{chip === 'crypto' && (majors.data?.reference ?? []).map((k: any) => <Row key={`ref-${k.symbol}`} onClick={() => useSheet.getState().open('swap', { symbol: k.symbol, name: k.name })} symbol={k.symbol} logo={k.imageUrl} sub={`${k.name} · tap to trade`} price={fmtPrice(k.priceUsd)} ch={k.change24h == null ? null : Number(k.change24h)} />)}{tokens.map((k: any) => <Row key={k.pool ?? k.mint} href={`/trade/${k.mint}`} symbol={k.symbol} logo={k.imageUrl} sub={k.wrapped ? `${k.name} · wrapped on Solana` : chip === 'crypto' ? `${k.name} · Vol ${fmtCompact(k.volume24h)}` : `Vol ${fmtCompact(k.volume24h)} · Liq ${fmtCompact(k.liquidityUsd)}`} price={fmtPrice(k.priceUsd)} ch={k.change24h == null ? null : Number(k.change24h)} />)}</ul>)}
           </>)}
 
           {tab === 'watchlist' && (watch.isLoading ? <Skeleton className="h-40" /> : (watch.data?.items ?? []).length === 0

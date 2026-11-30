@@ -6,7 +6,7 @@ import { fmtPct, fmtUsd, pnlClass } from '@/lib/client/format';
 import { Empty, ErrorNote, Skeleton, TokenAvatar } from '@/components/ui/bits';
 import { Icon } from '@/components/ui/Icon';
 import { useHideBalances } from '@/lib/client/privacy-store';
-import { useSheet } from '@/components/wallet/sheet-store';
+import { useSheet, openCoin } from '@/components/wallet/sheet-store';
 import { useSwapSheet } from '@/components/trade/swap-sheet-store';
 import { useAssets, type Asset } from '@/components/home/use-assets';
 
@@ -23,7 +23,7 @@ export default function Assets() {
       {a.kind === 'token'
         ? <><button className={act} onClick={() => useSwapSheet.getState().open(a.mint!, 'buy')}>Buy</button>
             <button className={act} onClick={() => useSwapSheet.getState().open(a.mint!, 'sell')}>Sell</button></>
-        : <><button className={act} onClick={() => useSheet.getState().open('swap')}>Swap</button>
+        : <><button className={act} onClick={() => openCoin(a.sheet)}>Swap</button>
             <span />{/* keeps the Deposit / Withdraw buttons in the same columns on every row */}</>}
       <button className={act} onClick={() => useSheet.getState().open('deposit', a.sheet)}>Deposit</button>
       <button className={act} onClick={() => useSheet.getState().open('withdraw', a.sheet)}>Withdraw</button>
