@@ -18,6 +18,8 @@ export const CORE_TOKENS: CoreToken[] = [
   { mint: '3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh', symbol: 'WBTC', name: 'Wrapped BTC (Portal)' },
   { mint: '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs', symbol: 'WETH', name: 'Wrapped ETH (Portal)' },
 ];
+/** Wrapped copies of coins that live on other blockchains. Zyva does not offer them: real BTC and ETH are swapped with Cross-chain. */
+export const WRAPPED_MINTS = new Set(['3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh', '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs']);
 export const CORE_MINTS = new Set(CORE_TOKENS.map((c) => c.mint));
 const CORE_SYMS = new Set(CORE_TOKENS.map((c) => c.symbol));
 const CORE_NAMES = new Set(CORE_TOKENS.map((c) => norm(c.name)).concat(['TETHER', 'USDCOIN', 'WRAPPEDSOL']));

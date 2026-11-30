@@ -18,13 +18,14 @@ const VERB: Record<string, string> = { buy: 'bought', sell: 'sold', new_position
 const TABS = [['tokens', 'Market'], ['watchlist', 'Watchlist']] as const;
 const CHIPS = [['crypto', 'Crypto'], ['trending', 'Trending'], ['gainers', 'Top gainers'], ['losers', 'Top losers'], ['volume', 'Most traded'], ['liquid', 'Most liquid']] as const;
 
-function Row({ href, logo, symbol, sub, price, ch }: { href: string; logo?: string | null; symbol: string; sub: string; price: string; ch: number | null }) {
-  return (
-    <li><Link href={href} className="flex items-center gap-3 rounded-2xl px-2 py-2.5 hover:bg-white/[.05]">
+function Row({ href, logo, symbol, sub, price, ch, onClick }: { href?: string; logo?: string | null; symbol: string; sub: string; price: string; ch: number | null; onClick?: () => void }) {
+  const cls = 'flex w-full items-center gap-3 rounded-2xl px-2 py-2.5 text-left hover:bg-white/[.05]';
+  const body = (<>
       <TokenAvatar src={logo} symbol={symbol} size={44} />
       <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{symbol}</span><span className="num block truncate text-xs text-muted">{sub}</span></span>
       <span className="text-right"><span className="num block font-semibold">{price}</span><span className={`num block text-xs font-semibold ${pnlClass(ch)}`}>{ch == null ? '—' : fmtPct(ch)}</span></span>
-    </Link></li>);
+    </>);
+  return <li>{onClick ? <button onClick={onClick} className={cls}>{body}</button> : <Link href={href ?? '#'} className={cls}>{body}</Link>}</li>;
 }
 
 export default function Home() {
@@ -45,7 +46,7 @@ function MobileHome() {
   const mc = useMultichain();
   const { assets } = useAssets();
   const trend = useQuery({ queryKey: ['trending'], queryFn: () => api<{ tokens: any[] }>('/trending'), staleTime: 30_000, retry: false });
-  const majors = useQuery({ queryKey: ['majors'], queryFn: () => api<{ tokens: any[] }>('/markets/majors'), staleTime: 30_000, retry: false });
+  const majors = useQuery({ queryKey: ['majors'], queryFn: () => api<{ tokens: any[]; reference?: any[] }>('/markets/majors'), staleTime: 30_000, retry: false });
   const watch = useQuery({ queryKey: ['watchlist-home'], queryFn: () => api<{ items: any[] }>('/watchlist'), retry: false });
   const board = useQuery({ queryKey: ['leaderboard-home'], queryFn: () => api<{ items: any[] }>('/leaderboard?window=7d'), retry: false });
   const feed = useQuery({ queryKey: ['feed-mini'], queryFn: () => api<{ items: any[] }>('/feed'), retry: false });
@@ -134,7 +135,7 @@ function MobileHome() {
               {CHIPS.map(([k, l]) => <button key={k} onClick={() => setChip(k)} className={`chip shrink-0 !px-4 !py-1.5 ${chip === k ? 'chip-on' : ''}`}>{l}</button>)}
             </div>
             {(chip === 'crypto' ? majors.isLoading : trend.isLoading) ? <Skeleton className="h-64" /> : tokens.length === 0 ? <Empty title="No tokens right now" hint="Try again in a moment." /> : (
-              <ul>{tokens.map((k: any) => <Row key={k.pool ?? k.mint} href={`/trade/${k.mint}`} symbol={k.symbol} logo={k.imageUrl} sub={k.wrapped ? `${k.name} · wrapped on Solana` : chip === 'crypto' ? `${k.name} · Vol ${fmtCompact(k.volume24h)}` : `Vol ${fmtCompact(k.volume24h)} · Liq ${fmtCompact(k.liquidityUsd)}`} price={fmtPrice(k.priceUsd)} ch={k.change24h == null ? null : Number(k.change24h)} />)}</ul>)}
+              <ul>{chip === 'crypto' && (majors.data?.reference ?? []).map((k: any) => <Row key={`ref-${k.symbol}`} onClick={() => useSheet.getState().open('swap')} symbol={k.symbol} logo={k.imageUrl} sub={`${k.name} · tap to swap across networks`} price={fmtPrice(k.priceUsd)} ch={k.change24h == null ? null : Number(k.change24h)} />)}{tokens.map((k: any) => <Row key={k.pool ?? k.mint} href={`/trade/${k.mint}`} symbol={k.symbol} logo={k.imageUrl} sub={k.wrapped ? `${k.name} · wrapped on Solana` : chip === 'crypto' ? `${k.name} · Vol ${fmtCompact(k.volume24h)}` : `Vol ${fmtCompact(k.volume24h)} · Liq ${fmtCompact(k.liquidityUsd)}`} price={fmtPrice(k.priceUsd)} ch={k.change24h == null ? null : Number(k.change24h)} />)}</ul>)}
           </>)}
 
           {tab === 'watchlist' && (watch.isLoading ? <Skeleton className="h-40" /> : (watch.data?.items ?? []).length === 0

@@ -23,7 +23,7 @@ export function DesktopTerminal() {
   const [sel, setSel] = useState<string | null>(null);
   const pf = useQuery({ queryKey: ['portfolio'], queryFn: () => api<any>('/portfolio'), refetchInterval: 15_000 });
   const trend = useQuery({ queryKey: ['trending'], queryFn: () => api<{ tokens: any[] }>('/trending'), staleTime: 30_000, retry: false });
-  const majors = useQuery({ queryKey: ['majors'], queryFn: () => api<{ tokens: any[] }>('/markets/majors'), staleTime: 30_000, retry: false });
+  const majors = useQuery({ queryKey: ['majors'], queryFn: () => api<{ tokens: any[]; reference?: any[] }>('/markets/majors'), staleTime: 30_000, retry: false });
   const watch = useQuery({ queryKey: ['watchlist-home'], queryFn: () => api<{ items: any[] }>('/watchlist'), retry: false });
   const board = useQuery({ queryKey: ['leaderboard-home'], queryFn: () => api<{ items: any[] }>('/leaderboard?window=7d'), retry: false });
 
@@ -40,8 +40,8 @@ export function DesktopTerminal() {
   const m = (v: string) => (hidden ? '••••' : v);
   const mint = sel ?? tokens[0]?.mint ?? null;
 
-  const Item = ({ k, logo, symbol, sub, price, ch }: { k: string; logo?: string | null; symbol: string; sub: string; price: string; ch: number | null }) => (
-    <li><button onClick={() => setSel(k)} className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition hover:bg-white/[.06] ${mint === k ? 'bg-white/[.09]' : ''}`}>
+  const Item = ({ k, logo, symbol, sub, price, ch, onPick }: { k: string; onPick?: () => void; logo?: string | null; symbol: string; sub: string; price: string; ch: number | null }) => (
+    <li><button onClick={() => (onPick ? onPick() : setSel(k))} className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition hover:bg-white/[.06] ${mint === k ? 'bg-white/[.09]' : ''}`}>
       <TokenAvatar src={logo} symbol={symbol} size={36} />
       <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{symbol}</span><span className="num block truncate text-[11px] text-muted">{sub}</span></span>
       <span className="text-right"><span className="num block text-sm font-semibold">{price}</span><span className={`num block text-[11px] font-semibold ${pnlClass(ch)}`}>{ch == null ? '—' : fmtPct(ch)}</span></span>
@@ -67,7 +67,7 @@ export function DesktopTerminal() {
         </div>
         {tab === 'tokens' && <div className="flex gap-1.5 overflow-x-auto px-3 pt-3 [scrollbar-width:none]">{CHIPS.map(([k, l]) => <button key={k} onClick={() => setChip(k)} className={`chip shrink-0 !px-3 !py-1 ${chip === k ? 'chip-on' : ''}`}>{l}</button>)}</div>}
         <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-2">
-          {tab === 'tokens' && ((chip === 'crypto' ? majors.isLoading : trend.isLoading) ? <Skeleton className="h-40" /> : tokens.map((k: any) => <Item key={k.mint} k={k.mint} symbol={k.symbol} logo={k.imageUrl} sub={k.wrapped ? `${k.name} · wrapped` : chip === 'crypto' ? k.name : `Vol ${fmtCompact(k.volume24h)} · Liq ${fmtCompact(k.liquidityUsd)}`} price={fmtPrice(k.priceUsd)} ch={k.change24h == null ? null : Number(k.change24h)} />))}
+          {tab === 'tokens' && ((chip === 'crypto' ? majors.isLoading : trend.isLoading) ? <Skeleton className="h-40" /> : [...(chip === 'crypto' ? (majors.data?.reference ?? []) : []).map((k: any) => <Item key={`ref-${k.symbol}`} k={`ref-${k.symbol}`} onPick={() => useSheet.getState().open('swap')} symbol={k.symbol} logo={k.imageUrl} sub={`${k.name} · swap across networks`} price={fmtPrice(k.priceUsd)} ch={k.change24h == null ? null : Number(k.change24h)} />), ...tokens.map((k: any) => <Item key={k.mint} k={k.mint} symbol={k.symbol} logo={k.imageUrl} sub={k.wrapped ? `${k.name} · wrapped` : chip === 'crypto' ? k.name : `Vol ${fmtCompact(k.volume24h)} · Liq ${fmtCompact(k.liquidityUsd)}`} price={fmtPrice(k.priceUsd)} ch={k.change24h == null ? null : Number(k.change24h)} />)])}
           {tab === 'watchlist' && ((watch.data?.items ?? []).length === 0 ? <li className="p-4 text-sm text-muted">Star a token to follow it here.</li> : watch.data!.items.map((k: any) => <Item key={k.mint} k={k.mint} symbol={k.symbol} logo={k.logo_url} sub={k.marketCap ? `MC ${fmtCompact(k.marketCap)}` : `Vol ${fmtCompact(k.volume24h)}`} price={fmtPrice(k.priceUsd)} ch={k.change24h == null ? null : Number(k.change24h)} />))}
           {tab === 'holdings' && ((pf.data?.positions ?? []).length === 0 ? <li className="p-4 text-sm text-muted">No positions yet. Pick a token and buy.</li> : [...pf.data.positions].filter((p: any) => Number(p.qty) > 1e-9).sort((a: any, b: any) => Number(b.valueUsd) - Number(a.valueUsd)).map((p: any) => {
             const cost = Number(p.avgCostUsd) * Number(p.qty); const pct = cost > 0 ? (Number(p.unrealizedPnlUsd) / cost) * 100 : null;
