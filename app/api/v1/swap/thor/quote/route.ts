@@ -7,6 +7,7 @@ import { toBaseUnits } from '@/lib/units';
 import { thorDest, thorQuote, thorSource, verifiedInbound } from '@/lib/chains/thor';
 import { planThorPayment } from '@/lib/chains/thor-plan';
 import { MIN_SWAP_USD } from '@/lib/chains/swap';
+import { loadBalances } from '@/lib/chains/balances';
 import { ZyvaError } from '@/types';
 
 const Body = z.object({ fromChain: z.string(), toChain: z.string(), fromSymbol: z.string().max(10), toSymbol: z.string().max(10), amount: z.string(), publicKey: z.string().max(200).optional() });
@@ -28,9 +29,21 @@ export const POST = route({ ratePerSec: 1, name: 'thor-quote' }, async ({ req, u
   const usdIn = (Number(amount) / 10 ** from.decimals) * px;
   if (px > 0 && usdIn < MIN_SWAP_USD) throw new ZyvaError('AMOUNT_TOO_SMALL', `Minimum swap is $${MIN_SWAP_USD}`, 422);
 
-  const q = await thorQuote({ from, to, amountBase: amount, destination: tw.address, usdIn });
-  const vault = await verifiedInbound(from.code);
-  const plan: any = await planThorPayment(from, { from: fw.address, vault: vault.address, amount, memo: q.memo, publicKey: b.publicKey, gasRate: vault.gasRate });
+  // Check the balance first, so a user with too little gets a plain answer instead of a provider error.
+  const bal = await loadBalances([{ chain: from.chain, address: fw.address }]).catch(() => null);
+  if (bal && !bal.failed.length) {
+    const have = bal.holdings.filter((h) => h.symbol === from.symbol).reduce((a, h) => a + Number(h.amount), 0);
+    const need = Number(amount) / 10 ** from.decimals;
+    if (have < need) throw new ZyvaError('INSUFFICIENT_BALANCE', have <= 0 ? `You have no ${from.symbol} in your Zyva wallet. Deposit some first.` : `Not enough ${from.symbol}. You have ${have} and need ${need} (plus a small network fee).`, 422);
+  }
+  const down = (what: string) => (e: any) => {
+    if (e instanceof ZyvaError) throw e;
+    console.warn(`[thor-quote] ${what}: ${e?.message}`);
+    throw new ZyvaError('UPSTREAM_UNAVAILABLE', `${what} is not responding right now. Nothing was sent. Please try again in a minute.`, 503);
+  };
+  const q = await thorQuote({ from, to, amountBase: amount, destination: tw.address, usdIn }).catch(down('The swap service (THORChain)'));
+  const vault = await verifiedInbound(from.code).catch(down('The swap service (THORChain)'));
+  const plan: any = await planThorPayment(from, { from: fw.address, vault: vault.address, amount, memo: q.memo, publicKey: b.publicKey, gasRate: vault.gasRate }).catch(down(`The ${from.symbol} network`));
   const signer = from.chain === 'xrp' ? 'xrpl' : from.chain === 'tron' ? 'tron' : 'bitcoin-segwit';
   const row = await one<{ id: string }>(
     `INSERT INTO swaps (user_id, from_chain, to_chain, from_symbol, to_symbol, from_amount, to_amount_min, to_amount_est, usd_value, fee_usd, tx_hash, status, engine, plan, expires_at)
