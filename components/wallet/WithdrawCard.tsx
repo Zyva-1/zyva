@@ -1,4 +1,5 @@
 'use client';
+import { useSheet } from '@/components/wallet/sheet-store';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSignTransaction, useWallets } from '@privy-io/react-auth/solana';
@@ -54,7 +55,10 @@ function WithdrawForm({ demo, signers, stepUp, locked }: { demo?: boolean; signe
   const [picked, setPicked] = useState<string | null>(null);
   const [moreCoins, setMoreCoins] = useState(false);
   const [coinQ, setCoinQ] = useState('');
-  const symbol = picked ?? locked?.symbol ?? (symbols.includes('USDT') ? 'USDT' : symbols[0] ?? 'SOL');
+  // a holding row hands us the token's mint address; the send list knows it by symbol, so match on either
+  const lockedOpt = locked ? all.find((o) => o.id === locked.symbol || o.symbol === locked.symbol) : undefined;
+  const lockedMint = locked && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(locked.symbol) ? locked.symbol : null;
+  const symbol = picked ?? lockedOpt?.symbol ?? locked?.symbol ?? (symbols.includes('USDT') ? 'USDT' : symbols[0] ?? 'SOL');
   const setSymbol = (a: string) => { setPicked(a); setMoreCoins(false); setCoinQ(''); };
   const nameOf = (sy: string) => COINS.find((c) => c.symbol === sy)?.name ?? sy;
   const [chain, setChain] = useState<string>('');
@@ -118,14 +122,15 @@ function WithdrawForm({ demo, signers, stepUp, locked }: { demo?: boolean; signe
   });
 
   if (!demo && opts.isLoading) return <div className="flex justify-center p-6"><Spinner /></div>;
-  if (locked && !all.some((o) => o.symbol === locked.symbol)) {
+  if (locked && !lockedOpt) {
     return (
       <div className="space-y-3">
         <div className="flex items-center gap-3 rounded-2xl bg-white/[.05] p-3">
-          <TokenAvatar symbol={locked.symbol} size={40} />
+          <TokenAvatar src={locked.logo} symbol={lockedMint ? locked.name : locked.symbol} size={40} />
           <span><span className="block font-semibold">{locked.name}</span><span className="block text-xs text-muted">Withdraw</span></span>
         </div>
-        <p className="rounded-xl border border-white/10 bg-white/[.04] p-4 text-sm">Zyva cannot send {locked.name} yet. You can still receive it: use Deposit to get your address.</p>
+        <p className="rounded-xl border border-white/10 bg-white/[.04] p-4 text-sm">{locked.name} cannot be sent to another address from Zyva yet. You can sell it for SOL (or USDC) and send that instead.</p>
+        {lockedMint && <button type="button" onClick={() => useSheet.getState().open('sell', locked)} className="btn-primary w-full !py-3 text-sm">Sell {locked.name} for SOL</button>}
       </div>);
   }
   return (
@@ -133,7 +138,7 @@ function WithdrawForm({ demo, signers, stepUp, locked }: { demo?: boolean; signe
       <div>
         <span className="label">1. Coin to send</span>
         {locked
-          ? <div className="mt-1 flex items-center gap-3 rounded-2xl bg-white/[.05] p-3"><TokenAvatar symbol={locked.symbol} size={36} /><span><span className="block font-semibold">{locked.symbol}</span><span className="block text-xs text-muted">{locked.name}</span></span></div>
+          ? <><div className="mt-1 flex items-center gap-3 rounded-2xl bg-white/[.05] p-3"><TokenAvatar src={locked.logo} symbol={lockedMint ? locked.name : locked.symbol} size={36} /><span><span className="block font-semibold">{lockedMint ? locked.name : locked.symbol}</span><span className="block text-xs text-muted">{locked.name}</span></span></div>{lockedMint && <button type="button" onClick={() => useSheet.getState().open('sell', locked)} className="mt-2 w-full rounded-xl border border-white/10 bg-white/[.04] px-3 py-2 text-left text-xs hover:bg-white/[.08]">Want SOL instead of sending it out? <b className="text-brand">Sell {locked.name} for SOL →</b></button>}</>
           : (
             <div className="mt-1">
               <button type="button" onClick={() => setMoreCoins((v) => !v)} aria-expanded={moreCoins} className="flex w-full items-center gap-3 rounded-2xl bg-white/[.05] p-3 text-left">

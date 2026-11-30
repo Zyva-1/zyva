@@ -11,7 +11,7 @@ import type { SheetCoin } from '@/components/wallet/sheet-store';
 export function DepositCard({ locked }: { locked?: SheetCoin | null }) {
   // Opened from a coin in "My balance": that coin only, no coin picker. Opened from the Deposit button: full picker.
   const start: Coin = locked
-    ? COINS.find((c) => c.symbol === locked.symbol) ?? { symbol: locked.symbol, name: locked.name, networks: ['solana'] }
+    ? COINS.find((c) => c.symbol === locked.symbol) ?? { symbol: locked.symbol, name: locked.name, networks: ['solana'], logo: locked.logo }
     : COINS[2];
   const [coin, setCoin] = useState<Coin>(start);
   const [chain, setChain] = useState(start.networks[0]);

@@ -11,7 +11,7 @@ export interface Asset {
   /** the coin's trading page (price, chart), when it has one */
   mint?: string;
   /** what the Deposit / Withdraw sheets call this asset */
-  sheet: { symbol: string; name: string };
+  sheet: { symbol: string; name: string; logo?: string | null };
   kind: 'cash' | 'coin' | 'token';
 }
 
@@ -33,9 +33,9 @@ export function useAssets() {
     }, {})) as { symbol: string; name: string; amount: number; usd: number }[];
 
   const assets: Asset[] = [
-    ...cash.map((b: any): Asset => { const mk = bySym(b.asset); return { key: `c-${b.asset}`, symbol: b.asset, name: mk?.name ?? b.asset, logo: mk?.imageUrl, amountText: `${amt(b.amount)} ${b.asset}`, usd: Number(b.usd), ch: mk ? Number(mk.change24h) : null, mint: mk?.mint, sheet: { symbol: b.asset, name: b.asset }, kind: 'cash' }; }),
-    ...otherCoins.map((c): Asset => { const mk = bySym(c.symbol); return { key: `o-${c.symbol}`, symbol: c.symbol, name: c.name, logo: mk?.imageUrl, amountText: `${amt(c.amount)} ${c.symbol}`, usd: c.usd, ch: mk ? Number(mk.change24h) : null, mint: mk?.mint, sheet: { symbol: c.symbol, name: c.name }, kind: 'coin' }; }),
-    ...positions.map((p: any): Asset => { const cost = Number(p.avgCostUsd) * Number(p.qty); return { key: `p-${p.mint}`, symbol: p.symbol, name: p.name ?? p.symbol, logo: p.logo, amountText: `${amt(p.qty)} ${p.symbol}`, usd: Number(p.valueUsd), ch: cost > 0 ? (Number(p.unrealizedPnlUsd) / cost) * 100 : null, mint: p.mint, sheet: { symbol: p.mint, name: p.name ?? p.symbol }, kind: 'token' }; }),
+    ...cash.map((b: any): Asset => { const mk = bySym(b.asset); return { key: `c-${b.asset}`, symbol: b.asset, name: mk?.name ?? b.asset, logo: mk?.imageUrl, amountText: `${amt(b.amount)} ${b.asset}`, usd: Number(b.usd), ch: mk ? Number(mk.change24h) : null, mint: mk?.mint, sheet: { symbol: b.asset, name: b.asset, logo: mk?.imageUrl }, kind: 'cash' }; }),
+    ...otherCoins.map((c): Asset => { const mk = bySym(c.symbol); return { key: `o-${c.symbol}`, symbol: c.symbol, name: c.name, logo: mk?.imageUrl, amountText: `${amt(c.amount)} ${c.symbol}`, usd: c.usd, ch: mk ? Number(mk.change24h) : null, mint: mk?.mint, sheet: { symbol: c.symbol, name: c.name, logo: mk?.imageUrl }, kind: 'coin' }; }),
+    ...positions.map((p: any): Asset => { const cost = Number(p.avgCostUsd) * Number(p.qty); return { key: `p-${p.mint}`, symbol: p.symbol, name: p.name ?? p.symbol, logo: p.logo, amountText: `${amt(p.qty)} ${p.symbol}`, usd: Number(p.valueUsd), ch: cost > 0 ? (Number(p.unrealizedPnlUsd) / cost) * 100 : null, mint: p.mint, sheet: { symbol: p.mint, name: p.name ?? p.symbol, logo: p.logo }, kind: 'token' }; }),
   ].sort((a, b) => b.usd - a.usd);
 
   return { assets, isLoading: pf.isLoading, error: pf.error, totalUsd: assets.reduce((t, a) => t + a.usd, 0) };

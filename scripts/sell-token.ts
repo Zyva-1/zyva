@@ -12,6 +12,8 @@ import { chainBalances } from '../lib/portfolio';
 import { createQuote } from '../lib/orders/quote';
 import { executeQuote } from '../lib/orders/execute';
 import { pollOrder } from '../lib/orders/track';
+import { getTokenPair } from '../lib/market-data/dexscreener';
+import { mintDecimals, isMintAddress } from '../lib/wallet/withdraw';
 
 const arg = (n: string) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : undefined; };
 const sym = arg('--symbol') ?? 'WIF';
@@ -28,8 +30,29 @@ async function main() {
     if (onlyWallet && w.address !== onlyWallet) continue;
     const bal = await chainBalances(w.address);
     for (const t of toks) { const held = bal.byMint.get(t.address) ?? 0n; if (held > 0n) hits.push({ userId: w.user_id, wallet: w.address, token: t, held }); }
+    // Not in our token table (a token bought straight from the market): look at what the wallet really holds and match on the mint or the market symbol.
+    if (!hits.some((h) => h.wallet === w.address)) {
+      for (const [mint, held] of bal.byMint) {
+        if (held <= 0n || toks.some((t) => t.address === mint)) continue;
+        let symbol = '', name = '';
+        if (isMintAddress(sym)) { if (mint !== sym) continue; }
+        else { const p: any = await getTokenPair(mint).catch(() => null); symbol = String(p?.symbol ?? ''); name = String(p?.name ?? ''); const n = (x: string) => x.replace(/[^a-z0-9]/gi, '').toLowerCase(); if (n(symbol) !== n(sym) && n(name) !== n(sym)) continue; }
+        const decimals = await mintDecimals(mint).catch(() => null);
+        if (decimals == null) continue;
+        hits.push({ userId: w.user_id, wallet: w.address, token: { address: mint, symbol: symbol || mint.slice(0, 4), name: name || symbol || mint, decimals }, held });
+      }
+    }
   }
-  if (!hits.length) { console.log(`No wallet holds ${sym}. (Looked at ${wallets.length} wallet(s).)`); return; }
+  if (!hits.length) {
+    console.log(`No wallet holds ${sym}. (Looked at ${wallets.length} wallet(s).) Here is what they hold:`);
+    for (const w of wallets) {
+      const b = await chainBalances(w.address).catch((e: any) => { console.log(`  ${w.address}: could not read balances (${e?.message ?? e})`); return null; });
+      if (!b) continue;
+      console.log(`  ${w.address}  SOL ${(Number(b.sol) / 1e9).toFixed(4)}`);
+      for (const [mint, amt] of b.byMint) { if (amt <= 0n) continue; const p: any = await getTokenPair(mint).catch(() => null); console.log(`     ${p?.symbol ?? '?'}  ${p?.name ?? ''}  mint ${mint}  raw amount ${amt}`); }
+    }
+    return;
+  }
   if (hits.length > 1) { console.log('Several matches. Re-run with --wallet <address>:'); for (const h of hits) console.log(`  ${h.wallet}  ${h.token.symbol} ${h.token.address}`); return; }
   const h = hits[0];
   const human = Number(h.held) / 10 ** h.token.decimals;

@@ -24,9 +24,9 @@ export const GET = route({}, async ({ user }) => {
 
 /** Other tokens the wallet holds (memecoins etc.), so they can be sent too. */
 async function solanaTokens(address: string) {
-  const { byMint } = await chainBalances(address);
+  const { byMint, token2022 } = await chainBalances(address);
   const known = new Set<string>(Object.values(DEPOSIT_ASSETS).map((a) => a.mint));
-  const held = [...byMint.entries()].filter(([m, v]) => v > 0n && !known.has(m)).slice(0, 30);
+  const held = [...byMint.entries()].filter(([m, v]) => v > 0n && !known.has(m) && !token2022.has(m)).slice(0, 30);   // Token-2022 tokens cannot be sent out yet: they are sold instead
   // one database query for all the tokens we already know, then look up only the unknown ones (in parallel)
   const known2 = new Map((await query<{ address: string; symbol: string; decimals: number }>(`SELECT address, symbol, decimals FROM tokens WHERE chain_id='solana' AND address = ANY($1)`, [held.map(([m]) => m)])).map((t) => [t.address, t]));
   const rows = await Promise.all(held.map(async ([mint]) => {

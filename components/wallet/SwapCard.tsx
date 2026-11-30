@@ -25,7 +25,7 @@ export function SwapCard() {
   if (DEMO) return <p className="rounded-xl border border-white/10 bg-white/[.04] p-4 text-sm">Swaps are not available in the demo.</p>;
   return (
     <div className="space-y-3">
-      <p className="rounded-xl bg-white/[.05] p-3 text-xs text-muted">This moves value <b className="text-white">between networks</b> (Ethereum, Base, Bitcoin, Tron…). To swap Solana coins like SOL, USDT or memecoins, use <Link href="/trade" onClick={() => useSheet.getState().close()} className="font-semibold text-brand underline">Swap</Link> in the menu.</p>
+      <p className="rounded-xl bg-white/[.05] p-3 text-xs text-muted">Use this to <b className="text-white">move money to another blockchain</b> (Ethereum, Base, Bitcoin, Tron…). Each side has two parts: the <b className="text-white">network</b> it lives on, and the <b className="text-white">coin</b>. To sell a Solana token for SOL or swap SOL, USDT or memecoins, use <Link href="/trade" onClick={() => useSheet.getState().close()} className="font-semibold text-brand underline">Swap</Link> in the menu.</p>
       <div className="grid grid-cols-2 gap-1 rounded-xl bg-white/[.05] p-1 text-sm">
         {([['evm', 'Ethereum networks'], ['other', 'Bitcoin, XRP, Tron…']] as const).map(([k, l]) => <button key={k} type="button" onClick={() => setMode(k)} className={`rounded-lg py-2 ${mode === k ? 'bg-white/10 font-semibold' : 'text-muted'}`}>{l}</button>)}
       </div>
@@ -84,8 +84,8 @@ function SwapReal() {
     <div className="rounded-2xl bg-white/[.05] p-3">
       <span className="label">{label}</span>
       <div className="mt-1 flex gap-2">
-        <select className="input !py-2 text-sm" value={chain} onChange={(e) => { setC(e.target.value); setS(symbolsOn(e.target.value, dest).includes(symbol) ? symbol : symbolsOn(e.target.value, dest)[0]); setQ(null); }}>{(dest ? toChains : chains).map(([c, l]) => <option key={c} value={c}>{l}</option>)}</select>
-        <select className="input !py-2 text-sm" value={symbol} onChange={(e) => { setS(e.target.value); setQ(null); }}>{symbolsOn(chain, dest).map((s) => <option key={s}>{s}</option>)}</select>
+        <label className="block min-w-0 flex-1 text-[10px] uppercase tracking-wide text-muted">Network (the blockchain)<select className="input mt-1 !py-2 text-sm normal-case tracking-normal text-white" value={chain} onChange={(e) => { setC(e.target.value); setS(symbolsOn(e.target.value, dest).includes(symbol) ? symbol : symbolsOn(e.target.value, dest)[0]); setQ(null); }}>{(dest ? toChains : chains).map(([c, l]) => <option key={c} value={c}>{l}</option>)}</select></label>
+        <label className="block min-w-0 flex-1 text-[10px] uppercase tracking-wide text-muted">Coin<select className="input mt-1 !py-2 text-sm normal-case tracking-normal text-white" value={symbol} onChange={(e) => { setS(e.target.value); setQ(null); }}>{symbolsOn(chain, dest).map((s) => <option key={s}>{s}</option>)}</select></label>
       </div>
     </div>);
   return (

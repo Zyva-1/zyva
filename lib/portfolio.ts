@@ -2,7 +2,7 @@ import { PublicKey } from '@solana/web3.js';
 import { query } from '@/lib/db';
 import { connection } from '@/lib/solana/connection';
 import { getTokenPairs, getUsdPrice } from '@/lib/market-data/dexscreener';
-import { DEPOSIT_ASSETS, WSOL_MINT } from '@/lib/solana/constants';
+import { DEPOSIT_ASSETS, WSOL_MINT, TOKEN_2022_PROGRAM } from '@/lib/solana/constants';
 import { avgCostMicro, stateFromJson, unrealizedPnlMicro, aggregateStats } from '@/lib/pnl/engine';
 import { formatUsdMicro } from '@/lib/fees/engine';
 import { fromBaseUnits } from '@/lib/units';
@@ -12,16 +12,22 @@ const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 export async function chainBalances(address: string) {
   const conn = connection();
   const owner = new PublicKey(address);
-  const [lamports, tokens] = await Promise.all([
+  // Classic tokens and Token-2022 tokens (many newer memecoins) live under two different programs: read both, or half the wallet is invisible.
+  const [lamports, classic, t22] = await Promise.all([
     conn.getBalance(owner),
     conn.getParsedTokenAccountsByOwner(owner, { programId: new PublicKey(TOKEN_PROGRAM) }),
+    conn.getParsedTokenAccountsByOwner(owner, { programId: new PublicKey(TOKEN_2022_PROGRAM) }).catch(() => ({ value: [] as any[] })),
   ]);
   const byMint = new Map<string, bigint>();
-  for (const a of tokens.value) {
-    const info = (a.account.data as any).parsed.info;
-    byMint.set(info.mint, (byMint.get(info.mint) ?? 0n) + BigInt(info.tokenAmount.amount));
+  const token2022 = new Set<string>();   // mints that are Token-2022 (we can trade these, but cannot send them out yet)
+  for (const [list, is22] of [[classic.value, false], [t22.value, true]] as const) {
+    for (const a of list) {
+      const info = (a.account.data as any).parsed.info;
+      byMint.set(info.mint, (byMint.get(info.mint) ?? 0n) + BigInt(info.tokenAmount.amount));
+      if (is22) token2022.add(info.mint);
+    }
   }
-  return { sol: BigInt(lamports), byMint };
+  return { sol: BigInt(lamports), byMint, token2022 };
 }
 
 export async function buildPortfolio(userId: string, address: string) {

@@ -15,7 +15,7 @@ export function effectiveDatabaseUrl(url: string, isWorker = process.env.ZYVA_PR
 
 export function pool(): Pool {
   if (!g.__zyvaPool) {
-    g.__zyvaPool = new Pool({ connectionString: effectiveDatabaseUrl(env.databaseUrl), max: 20, keepAlive: true, keepAliveInitialDelayMillis: 10_000, idleTimeoutMillis: 600_000, connectionTimeoutMillis: 10_000 });
+    g.__zyvaPool = new Pool({ connectionString: effectiveDatabaseUrl(env.databaseUrl), max: 20, keepAlive: true, keepAliveInitialDelayMillis: 10_000, idleTimeoutMillis: 600_000, connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS) || 10_000 });
   }
   return g.__zyvaPool;
 }

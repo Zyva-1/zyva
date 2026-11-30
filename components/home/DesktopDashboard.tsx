@@ -114,7 +114,7 @@ export function DesktopDashboard() {
           <ul className="mt-4 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1 [scrollbar-width:thin]">
             {holdings.slice(0, 8).map((h: any) => (
               <li key={h.key}>
-                <button onClick={() => useSheet.getState().open('deposit', { symbol: h.sheetSymbol ?? h.symbol, name: h.name })} className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-1 text-left hover:bg-white/10" aria-label={`${h.name}: deposit or withdraw`}>
+                <button onClick={() => useSheet.getState().open(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(h.sheetSymbol ?? '') ? 'sell' : 'deposit', { symbol: h.sheetSymbol ?? h.symbol, name: h.name, logo: h.logo })} className="-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-1 text-left hover:bg-white/10" aria-label={`${h.name}: sell, deposit or withdraw`}>
                   <TokenAvatar src={h.logo} symbol={h.symbol} size={36} />
                   <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{h.name}</span><span className="block text-xs text-white/60">{h.symbol}</span></span>
                   <span className="num text-sm font-semibold">{m(fmtUsd(h.usd))}</span>
