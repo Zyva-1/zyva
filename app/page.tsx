@@ -301,7 +301,15 @@ export default function Landing() {
       {/* ───────── FOOTER ───────── */}
       <footer className="border-t border-white/[.07] px-5 pb-10 pt-14">
         <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div><Logo height={28} /><p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">Social crypto trading. Non-custodial, fast, and honest about every fee.</p></div>
+          <div><Logo height={28} /><p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">Social crypto trading. Non-custodial, fast, and honest about every fee.</p>
+            <div className="mt-5 flex gap-3">
+              <a href="https://x.com/tradewithzyva" target="_blank" rel="noopener noreferrer" aria-label="Zyva on X" className="grid h-11 w-11 place-items-center rounded-xl border border-white/15 bg-white/[.04] transition hover:bg-white/10">
+                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-white" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+              </a>
+              <a href="https://t.me/+KKJcnt-ntnwwMzE0" target="_blank" rel="noopener noreferrer" aria-label="Zyva on Telegram" className="grid h-11 w-11 place-items-center rounded-xl border border-white/15 bg-white/[.04] transition hover:bg-white/10">
+                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-white" aria-hidden="true"><path d="M21.94 3.6a1.1 1.1 0 0 0-1.13-.18L2.9 10.33c-.9.35-.89 1.62.02 1.95l4.6 1.64 1.78 5.62c.2.64 1 .85 1.5.4l2.55-2.33 4.6 3.4c.58.43 1.4.11 1.55-.6l3.2-15.6a1.1 1.1 0 0 0-.76-1.21zM9.6 13.9l8.4-5.2-6.5 6.5-.3 2.8-1.6-4.1z" /></svg>
+              </a>
+            </div></div>
           {[['Product', [['Trading', '#product'], ['Social', '#social'], ['Fees', '#fees'], ['Security', '#security']]], ['Get started', [['Sign in', '/login'], ['Create account', '/login'], ['Trending tokens', '/trending']]], ['Company', [['Support', '/support'], ['Terms', '/terms'], ['Privacy', '/privacy']]]].map(([h, ls]) => (
             <div key={String(h)}><p className="text-sm font-bold">{String(h)}</p><ul className="mt-4 space-y-2.5 text-sm text-muted">{(ls as string[][]).map(([l, href]) => <li key={l}>{href.startsWith('/') ? <Link href={href} className="transition hover:text-white">{l}</Link> : <a href={href} className="transition hover:text-white">{l}</a>}</li>)}</ul></div>))}
         </div>
