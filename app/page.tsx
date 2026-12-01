@@ -5,6 +5,7 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import { Reveal, CountUp, StickyNav } from '@/components/landing/motion';
 import { AlertsMock, BoardMock, Coin, HeroShot, OrdersMock, PhoneMock, TradeMock } from '@/components/landing/mocks';
 import { LiveTicker } from '@/components/landing/live';
+import { MobileMenu } from '@/components/landing/MobileMenu';
 import '@/components/landing/landing.css';
 
 export const metadata: Metadata = {
@@ -44,7 +45,8 @@ export default function Landing() {
           </nav>
           <div className="flex items-center gap-2">
             <Link href="/login" className="btn-ghost !px-4 !py-2 max-sm:hidden">Sign in</Link>
-            <Link href="/login" className="btn-primary !px-5 !py-2">Get started</Link>
+            <Link href="/login" className="btn-primary !px-5 !py-2 max-md:hidden">Get started</Link>
+            <MobileMenu />
           </div>
         </div>
       </StickyNav>
