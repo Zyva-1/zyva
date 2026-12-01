@@ -56,7 +56,7 @@ function toPair(p: any, mintHint?: string): PairInfo | null {
   return {
     mint: tok.address,
     symbol: decodeEntities(tok.symbol),
-    name: decodeEntities(tok.name),
+    name: tok.address === WSOL_MINT ? 'Solana' : decodeEntities(tok.name),
     priceUsd,
     marketCap: p.marketCap ?? null,
     fdv: p.fdv ?? null,
