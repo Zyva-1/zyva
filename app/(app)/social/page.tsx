@@ -63,6 +63,30 @@ function Side() {
   );
 }
 
+/** Newest public traders on Zyva, with a Follow button. Shown so the page is never empty. */
+function NewTraders() {
+  const { me } = useAuth();
+  const r = useQuery({ queryKey: ['traders-new'], queryFn: () => api<{ items: any[] }>('/traders/new'), staleTime: 60_000, retry: false });
+  const items = r.data?.items ?? [];
+  if (r.isLoading) return <Skeleton className="h-16" />;
+  if (!items.length) return null;
+  return (
+    <section className="space-y-2">
+      <h2 className="pt-2 text-sm font-semibold text-muted">New on Zyva</h2>
+      <ul className="space-y-2">
+        {items.map((t: any) => (
+          <li key={t.handle} className="card flex items-center gap-3 p-3">
+            <Avatar handle={String(t.handle)} size={44} />
+            <Link href={`/u/${t.handle}`} className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold">@{t.handle}</span>
+              <span className="block text-xs text-muted">Joined {timeAgo(t.created_at)} ago{t.trades > 0 ? ` · ${t.trades} trade${t.trades === 1 ? '' : 's'}` : ''}</span>
+            </Link>
+            {me && me.handle !== t.handle && <FollowButton handle={t.handle} following={t.is_following} />}
+          </li>))}
+      </ul>
+    </section>);
+}
+
 export default function Social() {
   const q = useInfiniteQuery({
     queryKey: ['feed'], initialPageParam: null as string | null,
@@ -77,7 +101,7 @@ export default function Social() {
       <h2 className="pt-2 text-sm font-semibold text-muted">Activity from traders you follow</h2>
       <ErrorNote error={q.error} />
       {q.isLoading && [0, 1, 2].map((i) => <Skeleton key={i} className="h-16" />)}
-      {!q.isLoading && items.length === 0 && <Empty title="Your feed is empty" hint="Follow traders to see their trades here. Open any public profile and tap Follow." />}
+      {!q.isLoading && items.length === 0 && <Empty title="Your feed is empty" hint="Follow traders to see their trades here. Tap Follow on anyone below." />}
       <ul className="space-y-2">
         {items.map((i) => (
           <li key={i.id} className="card flex items-center gap-3 p-3">
@@ -91,6 +115,7 @@ export default function Social() {
         ))}
       </ul>
       {q.hasNextPage && <button className="btn-ghost w-full" onClick={() => q.fetchNextPage()}>Load more</button>}
+      <NewTraders />
       <p className="text-[11px] text-muted">Trader activity is shown for information only. It is not financial advice and is never copied automatically.</p>
     </div>
     <Side />
