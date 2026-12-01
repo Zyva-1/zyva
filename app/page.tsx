@@ -4,6 +4,7 @@ import { Logo } from '@/components/Logo';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Reveal, CountUp, StickyNav } from '@/components/landing/motion';
 import { AlertsMock, BoardMock, Coin, HeroShot, OrdersMock, PhoneMock, TradeMock } from '@/components/landing/mocks';
+import { LiveTicker } from '@/components/landing/live';
 import '@/components/landing/landing.css';
 
 export const metadata: Metadata = {
@@ -12,10 +13,6 @@ export const metadata: Metadata = {
   openGraph: { title: 'Zyva: trade crypto in one tap, follow the traders who win', description: 'A non-custodial trading app. Swap Solana tokens in one tap, see every fee before you confirm, and follow traders whose results come from real on-chain fills.', url: '/', siteName: 'Zyva', type: 'website', images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Zyva: follow the best traders, trade in one tap' }] },
 };
 
-const TICKER: [string, string, string, boolean][] = [
-  ['SOL', '$172.48', '+3.19%', true], ['BTC', '$61,275', '+1.04%', true], ['ETH', '$3,142', '−0.62%', false], ['WIF', '$2.41', '+11.40%', true], ['JUP', '$1.12', '−1.80%', false],
-  ['BONK', '$0.0000281', '+6.72%', true], ['RAY', '$4.86', '+2.15%', true], ['POPCAT', '$1.37', '+41.20%', true], ['PNUT', '$0.94', '+63.50%', true], ['USDC', '$1.00', '0.00%', true],
-];
 const NETWORKS: [string, string][] = [['Solana', 'SOL'], ['Ethereum', 'ETH'], ['Base', 'BASE'], ['Arbitrum', 'ARB'], ['Optimism', 'OP'], ['Polygon', 'POL'], ['BNB Chain', 'BNB'], ['Avalanche', 'AVAX'], ['Bitcoin', 'BTC'], ['Tron', 'TRX'], ['TON', 'TON'], ['Sui', 'SUI'], ['Aptos', 'APT'], ['XRP Ledger', 'XRP']];
 const TIERS = [['$5 – $50', '0.50%'], ['$50 – $250', '0.40%'], ['$250 – $1,000', '0.30%'], ['$1,000 – $5,000', '0.25%'], ['$5,000 and up', '0.20%']];
 const FAQ: [string, string][] = [
@@ -86,12 +83,9 @@ export default function Landing() {
 
         {/* ticker */}
         <div className="relative mt-14 overflow-hidden border-y border-white/[.07] bg-white/[.02] py-3.5" aria-hidden>
-          <div className="lp-marquee flex w-max gap-10 whitespace-nowrap">
-            {[...TICKER, ...TICKER].map(([s, p, c, u], i) => (
-              <span key={i} className="flex items-center gap-2.5 text-sm"><Coin s={s} size={22} /><b>{s}</b><span className="num text-muted">{p}</span><span className={`num font-semibold ${u ? 'text-up' : 'text-down'}`}>{c}</span></span>))}
-          </div>
+          <LiveTicker symbols={['SOL', 'BTC', 'ETH', 'WIF', 'JUP', 'BONK', 'RAY', 'POPCAT', 'USDC']} />
         </div>
-        <p className="mt-2 text-center text-[10px] text-muted">Illustrative prices</p>
+        <p className="mt-2 text-center text-[10px] text-muted">Live prices, updated every 30 seconds</p>
       </section>
 
       {/* ───────── PROOF STRIP ───────── */}

@@ -1,4 +1,5 @@
 import { TokenAvatar } from '@/components/ui/bits';
+import { LivePrice, LiveRows } from '@/components/landing/live';
 import { Avatar } from '@/components/ui/Avatar';
 import { Icon, type IconName } from '@/components/ui/Icon';
 
@@ -80,7 +81,7 @@ export function DashboardMock({ className = '' }: { className?: string }) {
           </div>
           <div className="lp-card min-w-0 p-3">
             <div className="flex items-center justify-between"><span className="flex items-center gap-2 text-xs font-semibold"><Coin s="SOL" size={22} />SOL <span className="font-normal text-muted">Solana</span></span><span className="flex gap-1">{['1m', '5m', '15m', '1h', '1d'].map((t, i) => <span key={t} className={`rounded-md px-1.5 py-0.5 text-[9px] font-semibold ${i === 1 ? 'bg-brand text-bg' : 'bg-white/[.06] text-muted'}`}>{t}</span>)}</span></div>
-            <p className="num mt-2 text-lg font-bold">$172.48 <span className="text-xs font-semibold text-up">+3.19%</span></p>
+            <p className="num mt-2 text-lg font-bold"><LivePrice s="SOL" /></p>
             <CandleChart className="mt-1 h-[170px] w-full sm:h-[200px]" />
           </div>
           <div className="lp-card hidden p-3 lg:block">
@@ -212,17 +213,14 @@ export function HeroShot({ className = '' }: { className?: string }) {
           <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] font-bold"><span className="rounded-full bg-white py-2 text-center text-bg">Deposit</span><span className="rounded-full border border-white/25 py-2 text-center">Withdraw</span></div>
         </div>
         <div className="lp-card min-w-0 p-4">
-          <div className="flex items-center justify-between"><span className="flex items-center gap-2 text-sm font-bold"><Coin s="SOL" size={24} />SOL</span><span className="num text-sm font-bold">$172.48 <span className="text-xs font-semibold text-up">+3.19%</span></span></div>
+          <div className="flex items-center justify-between"><span className="flex items-center gap-2 text-sm font-bold"><Coin s="SOL" size={24} />SOL</span><LivePrice s="SOL" className="num text-sm font-bold" /></div>
           <LineChart className="mt-2 h-[86px] w-full" color="#26a69a" seed={5} />
           <div className="mt-1 flex justify-between text-[10px] text-muted"><span>7 days ago</span><span>Now</span></div>
         </div>
       </div>
       <div className="lp-card mt-3 p-4">
         <div className="flex items-center justify-between text-sm"><span className="flex gap-5 font-bold"><span className="border-b-2 border-brand pb-1">Hot tokens</span><span className="pb-1 text-muted">Top traders</span></span><span className="text-xs text-muted">View all</span></div>
-        <ul className="mt-3 divide-y divide-white/[.06]">
-          {[['SOL', 'Solana', '$172.48', '+3.19%', true], ['WIF', 'dogwifhat', '$2.41', '+11.40%', true], ['JUP', 'Jupiter', '$1.12', '−1.80%', false], ['BONK', 'Bonk', '$0.0000281', '+6.72%', true]].map(([s, n, v, c, u]) => (
-            <li key={String(s)} className="flex items-center gap-3 py-2.5"><Coin s={String(s)} size={30} /><span className="flex-1 text-[13px] font-semibold leading-tight">{s}<span className="block text-[11px] font-normal text-muted">{n}</span></span><span className="num text-[13px] font-semibold">{v}</span><span className={`num w-16 text-right text-[13px] font-semibold ${u ? 'text-up' : 'text-down'}`}>{c}</span></li>))}
-        </ul>
+        <LiveRows symbols={['SOL', 'WIF', 'JUP', 'BONK']} />
       </div>
     </div>
   );
