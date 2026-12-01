@@ -1,3 +1,4 @@
+import { TokenAvatar } from '@/components/ui/bits';
 import { Icon, type IconName } from '@/components/ui/Icon';
 
 /* Product pictures drawn from Zyva's own interface, with sample data. Nothing here is a screenshot or a live number. */
@@ -47,9 +48,8 @@ export function LineChart({ className = '', color = '#22c55e', seed = 3, up = tr
   );
 }
 
-const COIN: Record<string, string> = { BTC: '#f7931a', ETH: '#627eea', SOL: '#14f195', USDC: '#2775ca', USDT: '#26a17b', WIF: '#c08a5b', JUP: '#2fb7a6', BONK: '#f6a623', POPCAT: '#7aa2ff', PNUT: '#c9a26b', RAY: '#5a4bd6' };
 export function Coin({ s, size = 32 }: { s: string; size?: number }) {
-  return <span className="inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white" style={{ width: size, height: size, background: COIN[s] ?? '#4a5aa8', fontSize: size * 0.34 }}>{s.slice(0, s.length > 3 ? 2 : 3)}</span>;
+  return <TokenAvatar symbol={s} size={size} />;
 }
 
 const NAV: IconName[] = ['home', 'trending', 'swap', 'users', 'wallet', 'bell'];

@@ -7,11 +7,11 @@ const IDS: Record<string, string> = {
   BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana', USDC: 'usd-coin', USDT: 'tether', BNB: 'binancecoin', XRP: 'ripple', ADA: 'cardano', DOGE: 'dogecoin',
   TRX: 'tron', AVAX: 'avalanche-2', LTC: 'litecoin', POL: 'polygon-ecosystem-token', TON: 'the-open-network', SUI: 'sui', APT: 'aptos', LINK: 'chainlink',
   DAI: 'dai', SHIB: 'shiba-inu', JUP: 'jupiter-exchange-solana', BONK: 'bonk', WIF: 'dogwifcoin', JTO: 'jito-governance-token', RAY: 'raydium', PYTH: 'pyth-network',
-  WBTC: 'wrapped-bitcoin', WETH: 'weth',
+  POPCAT: 'popcat', PNUT: 'peanut-the-squirrel', WBTC: 'wrapped-bitcoin', WETH: 'weth',
 };
-const KEY = 'coin-logos:v1';
+const KEY = 'coin-logos:v2';
 
-export const GET = route({ ratePerSec: 5, name: 'coin-logos' }, async () => {
+export const GET = route({ auth: false, ratePerSec: 5, name: 'coin-logos' }, async () => {
   const hit = await kv().get(KEY).catch(() => null);
   if (hit) return json({ logos: JSON.parse(hit) });
   const want = [...new Set([...COINS.map((c) => c.symbol), ...Object.keys(IDS)])].filter((s) => IDS[s]);
