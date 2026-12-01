@@ -16,7 +16,7 @@ const TICKER: [string, string, string, boolean][] = [
   ['SOL', '$172.48', '+3.19%', true], ['BTC', '$61,275', '+1.04%', true], ['ETH', '$3,142', '−0.62%', false], ['WIF', '$2.41', '+11.40%', true], ['JUP', '$1.12', '−1.80%', false],
   ['BONK', '$0.0000281', '+6.72%', true], ['RAY', '$4.86', '+2.15%', true], ['POPCAT', '$1.37', '+41.20%', true], ['PNUT', '$0.94', '+63.50%', true], ['USDC', '$1.00', '0.00%', true],
 ];
-const NETWORKS = ['Solana', 'Ethereum', 'Base', 'Arbitrum', 'Optimism', 'Polygon', 'BNB Chain', 'Avalanche', 'Bitcoin', 'Tron', 'TON', 'Sui', 'Aptos', 'XRP Ledger'];
+const NETWORKS: [string, string][] = [['Solana', 'SOL'], ['Ethereum', 'ETH'], ['Base', 'BASE'], ['Arbitrum', 'ARB'], ['Optimism', 'OP'], ['Polygon', 'POL'], ['BNB Chain', 'BNB'], ['Avalanche', 'AVAX'], ['Bitcoin', 'BTC'], ['Tron', 'TRX'], ['TON', 'TON'], ['Sui', 'SUI'], ['Aptos', 'APT'], ['XRP Ledger', 'XRP']];
 const TIERS = [['$5 – $50', '0.50%'], ['$50 – $250', '0.40%'], ['$250 – $1,000', '0.30%'], ['$1,000 – $5,000', '0.25%'], ['$5,000 and up', '0.20%']];
 const FAQ: [string, string][] = [
   ['Is Zyva custodial? Who holds my money?', 'You do. When you sign up, Zyva creates a wallet that is yours, secured by Privy. Zyva never holds your funds, and you can export your private key whenever you want.'],
@@ -181,9 +181,11 @@ export default function Landing() {
           </Reveal>
           <Reveal from="right">
             <div className="flex flex-wrap justify-center gap-2.5 lg:justify-start">
-              {NETWORKS.map((n) => (
-                <span key={n} className="lp-card flex items-center gap-2 px-4 py-2.5 text-sm font-semibold">
-                  <span className="h-2 w-2 rounded-full bg-brand" />{n}
+              {NETWORKS.map(([n, sym]) => (
+                <span key={n} className="lp-card flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold">
+                  {sym === 'BASE'
+                    ? <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0052ff" /><path d="M12 19.2a7.2 7.2 0 1 0-7.15-8.1h9.5v1.8h-9.5A7.2 7.2 0 0 0 12 19.2z" fill="#fff" /></svg>
+                    : <Coin s={sym} size={24} />}{n}
                 </span>))}
             </div>
           </Reveal>

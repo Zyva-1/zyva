@@ -1,4 +1,5 @@
 import { TokenAvatar } from '@/components/ui/bits';
+import { Avatar } from '@/components/ui/Avatar';
 import { Icon, type IconName } from '@/components/ui/Icon';
 
 /* Product pictures drawn from Zyva's own interface, with sample data. Nothing here is a screenshot or a live number. */
@@ -150,7 +151,7 @@ export function BoardMock({ className = '' }: { className?: string }) {
         {rows.map(([h, c, p, r, w], i) => (
           <li key={h} className="flex items-center gap-3 rounded-2xl bg-white/[.045] p-2.5">
             <span className="num w-4 text-center text-xs font-bold text-muted">{i + 1}</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: c }}>{h[0].toUpperCase()}</span>
+            <Avatar handle={h} size={36} />
             <span className="min-w-0 flex-1 text-xs font-semibold leading-tight">@{h}<span className="block text-[10px] font-normal text-muted">{w} win rate</span></span>
             <span className="text-right"><span className="num block text-xs font-bold text-up">{p}</span><span className="num block text-[10px] text-muted">{r}</span></span>
             <span className={`rounded-full px-3 py-1 text-[10px] font-bold ${i === 1 ? 'border border-white/15 text-slate-200' : 'bg-brand text-bg'}`}>{i === 1 ? 'Following' : 'Follow'}</span>
