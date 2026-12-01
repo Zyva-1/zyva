@@ -1,4 +1,4 @@
-import { WRAPPED_MINTS } from '@/lib/solana/verified';
+import { isWrapped } from '@/lib/solana/verified';
 import { route, json } from '@/lib/api/http';
 import { searchTokens, getTokenPair } from '@/lib/market-data/dexscreener';
 import { jupiterSearch } from '@/lib/market-data/jupiter-tokens';
@@ -27,5 +27,5 @@ export const GET = route({ auth: false }, async ({ req }) => {
   const rest = clean.filter((x: any) => !pinned.some((p) => p.mint === x.mint));
   // Jupiter-verified tokens next, everything else after (still ordered by liquidity from the source)
   rest.sort((a: any, b: any) => Number(!!b.verified) - Number(!!a.verified));
-  return json({ results: [...pinned, ...rest].filter((x: any) => !WRAPPED_MINTS.has(x.mint ?? x.address)).slice(0, 20) });
+  return json({ results: [...pinned, ...rest].filter((x: any) => !isWrapped(x)).slice(0, 20) });
 });

@@ -1,4 +1,4 @@
-import { WRAPPED_MINTS } from '@/lib/solana/verified';
+import { isWrapped } from '@/lib/solana/verified';
 import { PublicKey } from '@solana/web3.js';
 import { getAssociatedTokenAddressSync } from '@solana/spl-token';
 import { one, query } from '@/lib/db';
@@ -90,7 +90,7 @@ export async function createQuote(r: QuoteRequest) {
     loadSchedules(),
     ataAddr ? connection().getAccountInfo(ataAddr).catch(() => null) : Promise.resolve(null),
   ]);
-  if (r.side === 'buy' && WRAPPED_MINTS.has(r.mint)) throw new ZyvaError('WRAPPED_NOT_OFFERED', 'Zyva does not sell wrapped Bitcoin or Ethereum. To get real BTC or ETH use Cross-chain in your wallet.', 403);
+  if (r.side === 'buy' && isWrapped({ mint: r.mint, name: (token as any).name, symbol: (token as any).symbol })) throw new ZyvaError('WRAPPED_NOT_OFFERED', 'Zyva does not offer wrapped or bridged coins. To get real BTC or ETH use Cross-chain in your wallet.', 403);
   if (token.blocked || token.risk_level === 'blocked') throw new ZyvaError('TOKEN_BLOCKED', 'This token is blocked for safety reasons', 403);
   if (r.slippageBps < 1 || r.slippageBps > 5000) throw new ZyvaError('VALIDATION_ERROR', 'Slippage must be between 0.01% and 50%', 422);
   if (r.amount <= 0n) throw new ZyvaError('INVALID_AMOUNT', 'Amount must be positive', 400);

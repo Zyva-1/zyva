@@ -20,6 +20,13 @@ export const CORE_TOKENS: CoreToken[] = [
 ];
 /** Wrapped copies of coins that live on other blockchains. Zyva does not offer them: real BTC and ETH are swapped with Cross-chain. */
 export const WRAPPED_MINTS = new Set(['3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh', '7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs']);
+/** Any wrapped / bridged copy of another coin (not plain SOL). Zyva does not offer these. */
+export function isWrapped(x: { mint?: string; address?: string; name?: string; symbol?: string }): boolean {
+  const mint = x.mint ?? x.address ?? '';
+  if (mint === 'So11111111111111111111111111111111111111112') return false;
+  if (WRAPPED_MINTS.has(mint)) return true;
+  return /\b(wrapped|bridged)\b/i.test(x.name ?? '') || /^(w|st|wst)(btc|eth|bnb|avax|matic|ltc|doge|xrp|trx)$/i.test(x.symbol ?? '');
+}
 export const CORE_MINTS = new Set(CORE_TOKENS.map((c) => c.mint));
 const CORE_SYMS = new Set(CORE_TOKENS.map((c) => c.symbol));
 const CORE_NAMES = new Set(CORE_TOKENS.map((c) => norm(c.name)).concat(['TETHER', 'USDCOIN', 'WRAPPEDSOL']));
