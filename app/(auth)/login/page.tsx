@@ -20,12 +20,12 @@ function Login() {
     <main className="mx-auto flex min-h-screen max-w-6xl items-center justify-center gap-16 p-4">
       <div className="hidden max-w-lg lg:block">
         <Logo height={56} />
-        <h2 className="mt-8 text-5xl font-extrabold leading-tight tracking-tight">Trade Solana tokens with people worth following.</h2>
+        <h2 className="mt-8 text-5xl font-extrabold leading-tight tracking-tight">Trade memecoins with people worth following.</h2>
         <p className="mt-4 text-lg text-muted">Fast swaps, honest fees, and a feed of traders with verified results.</p>
       </div>
       <div className="card w-full max-w-sm p-8 text-center">
         <h1 className="lg:hidden"><Logo height={72} className="mx-auto" /></h1><h1 className="hidden text-2xl font-bold lg:block">Welcome to Zyva</h1>
-        <p className="mt-2 text-sm text-muted">Trade Solana tokens in one tap. Follow traders with verified PnL.</p>
+        <p className="mt-2 text-sm text-muted">Trade memecoins in one tap. Follow traders with verified PnL.</p>
         <ul className="mt-6 space-y-2 text-left text-sm text-slate-300">
           <li>✓ Non-custodial wallet created for you — we never hold your keys</li>
           <li>✓ Low, tiered fees, shown before every trade</li>

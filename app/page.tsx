@@ -10,8 +10,8 @@ import '@/components/landing/landing.css';
 
 export const metadata: Metadata = {
   title: 'Zyva: trade crypto in one tap, follow the traders who win',
-  description: 'A non-custodial trading app. Swap Solana tokens in one tap, see every fee before you confirm, and follow traders whose results come from real on-chain fills.',
-  openGraph: { title: 'Zyva: trade crypto in one tap, follow the traders who win', description: 'A non-custodial trading app. Swap Solana tokens in one tap, see every fee before you confirm, and follow traders whose results come from real on-chain fills.', url: '/', siteName: 'Zyva', type: 'website', images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Zyva: follow the best traders, trade in one tap' }] },
+  description: 'A non-custodial trading app. Trade memecoins in one tap, see every fee before you confirm, and follow traders whose results come from real on-chain fills.',
+  openGraph: { title: 'Zyva: trade crypto in one tap, follow the traders who win', description: 'A non-custodial trading app. Trade memecoins in one tap, see every fee before you confirm, and follow traders whose results come from real on-chain fills.', url: '/', siteName: 'Zyva', type: 'website', images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Zyva: follow the best traders, trade in one tap' }] },
 };
 
 const NETWORKS: [string, string][] = [['Solana', 'SOL'], ['Ethereum', 'ETH'], ['Base', 'BASE'], ['Arbitrum', 'ARB'], ['Optimism', 'OP'], ['Polygon', 'POL'], ['BNB Chain', 'BNB'], ['Avalanche', 'AVAX'], ['Bitcoin', 'BTC'], ['Tron', 'TRX'], ['TON', 'TON'], ['Sui', 'SUI'], ['Aptos', 'APT'], ['XRP Ledger', 'XRP']];
@@ -19,7 +19,7 @@ const TIERS = [['$5 – $50', '0.50%'], ['$50 – $250', '0.40%'], ['$250 – $1
 const FAQ: [string, string][] = [
   ['Is Zyva custodial? Who holds my money?', 'You do. When you sign up, Zyva creates a wallet that is yours, secured by Privy. Zyva never holds your funds, and you can export your private key whenever you want.'],
   ['What does it cost?', 'There is no subscription. Zyva charges a fee on each trade, from 0.50% on small trades down to 0.20% on large ones. You see the exact amount before you confirm, and the network fee is shown separately.'],
-  ['Which coins and networks can I use?', 'Trade Solana tokens, from SOL and USDC to memecoins, in one tap. You can also hold, deposit and withdraw on 14 networks, and swap between networks right inside the app.'],
+  ['Which coins and networks can I use?', 'Trade memecoins in one tap, with SOL and USDC to buy and sell them. You can also hold, deposit and withdraw on 14 networks, and swap between networks right inside the app.'],
   ['How do I know a trader’s results are real?', 'Every trader’s PnL is calculated from recorded on-chain fills, not from screenshots or numbers they type in. Traders can also choose to be public, followers only or fully private.'],
   ['How do limit orders and alerts work?', 'Set a limit buy, take profit or stop loss from any token, plus price, % move and market cap alerts. Zyva watches the price for you around the clock and notifies you on your phone when something happens.'],
   ['What protects my withdrawals?', 'Every withdrawal needs your 4-digit PIN and a fresh confirmation from your wallet, and risky tokens carry a safety badge before you trade them.'],

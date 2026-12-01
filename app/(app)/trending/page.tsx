@@ -25,7 +25,7 @@ export default function Trending() {
   const totalVol = (data?.tokens ?? []).reduce((s, x) => s + n(x.volume24h), 0);
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-bold">Trending</h1><p className="text-sm text-muted">Most active Solana tokens right now{totalVol > 0 && <> · {fmtCompact(totalVol)} 24h volume</>}</p></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-bold">Trending</h1><p className="text-sm text-muted">Hottest memecoins right now{totalVol > 0 && <> · {fmtCompact(totalVol)} 24h volume</>}</p></div>
         <div className="flex gap-1 rounded-full bg-white/[.06] p-1">{W.map((x) => <button key={x} onClick={() => setW(x)} className={`rounded-full px-4 py-1.5 text-xs font-semibold ${w === x ? 'bg-brand text-bg' : 'text-muted hover:text-white'}`}>{x}</button>)}</div></div>
       <ErrorNote error={error} />
       {smart.data && smart.data.items.length > 0 && (

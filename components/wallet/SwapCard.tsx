@@ -108,7 +108,7 @@ function SwapReal() {
       {q
         ? <button type="button" className="btn-primary w-full" disabled={swap.isPending} onClick={() => swap.mutate()}>{swap.isPending ? <><Spinner /> {step || 'Working…'}</> : 'Confirm swap'}</button>
         : <button className="btn-primary w-full" disabled={getQuote.isPending || !amount}>{getQuote.isPending ? <Spinner /> : 'Get quote'}</button>}
-      <p className="text-[11px] text-muted">Swaps on Ethereum-style networks. To trade Solana tokens use the Swap page; you can also swap into SOL or USDC on Solana from here. Minimum $5.</p>
+      <p className="text-[11px] text-muted">Swaps on Ethereum-style networks. To trade memecoins use the Swap page; you can also swap into SOL or USDC on Solana from here. Minimum $5.</p>
     </form>
   );
 }

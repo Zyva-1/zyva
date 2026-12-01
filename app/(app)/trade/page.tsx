@@ -30,7 +30,7 @@ function Swap() {
       <div className="min-w-0 space-y-4">
         <div className="flex items-center justify-between"><h1 className="text-2xl font-bold">Swap</h1>
           <button className="btn-ghost !px-4 !py-2 text-xs" onClick={() => useSheet.getState().open('deposit')}>Deposit</button></div>
-        {!tk ? (info.isLoading || trending.isLoading ? <Skeleton className="h-80 rounded-3xl" /> : <Empty title="Choose a token to swap" hint="Search any Solana token or pick from what is trending." />) :
+        {!tk ? (info.isLoading || trending.isLoading ? <Skeleton className="h-80 rounded-3xl" /> : <Empty title="Choose a token to swap" hint="Search any memecoin or pick from what is trending." />) :
           <TradePanel key={chosen!} mint={chosen!} symbol={tk.symbol} decimals={tk.decimals} blocked={tk.blocked} onPickToken={() => setPick(true)} />}
         {!tk && <button className="btn-primary w-full" onClick={() => setPick(true)}>Choose token</button>}
         {tk && <button onClick={() => router.push(`/trade/${chosen}`)} className="w-full text-center text-xs text-muted hover:text-white lg:hidden">View {tk.symbol} chart and details ›</button>}
