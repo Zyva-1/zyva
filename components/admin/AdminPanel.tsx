@@ -329,10 +329,32 @@ function KillSwitches({ isAdmin }: { isAdmin: boolean }) {
               {isAdmin && <button className={s.enabled ? 'btn-up !py-1.5' : 'btn-down !py-1.5'} onClick={() => toggle(s.key, !s.enabled)}>{s.enabled ? 'Re-enable' : 'Disable'}</button>}</div>
           </div>))}
       </div>
+      <ChainTrading isAdmin={isAdmin} />
       {isAdmin && (
         <form className="card flex gap-2 p-4" onSubmit={(e) => { e.preventDefault(); if (mint.trim()) { toggle(`token:${mint.trim()}`, true); setMint(''); } }}>
           <input className="input" placeholder="Token mint address to block" value={mint} onChange={(e) => setMint(e.target.value)} /><button className="btn-down">Block token</button>
         </form>)}
+    </div>
+  );
+}
+
+/** Buying and selling coins on other networks. Starts OFF; turn a network on when you are ready for users to trade there. */
+function ChainTrading({ isAdmin }: { isAdmin: boolean }) {
+  const qc = useQueryClient();
+  const list = useQuery({ queryKey: ['admin', 'chains'], queryFn: () => api<any>('/admin/chains') });
+  const set = useMutation({ mutationFn: (b: { id: string; enabled: boolean }) => api('/admin/chains', { method: 'PUT', body: JSON.stringify(b) }), onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'chains'] }) });
+  return (
+    <div className="space-y-2">
+      <p className="text-sm text-muted">Other networks: when ON, users can search, buy and sell coins on that network. Turn on only when you are ready.</p>
+      <ErrorNote error={set.error} />
+      <div className="card divide-y divide-line">
+        {list.data?.items.map((c: any) => (
+          <div key={c.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+            <p className="font-medium">{c.name}</p>
+            <div className="flex items-center gap-3"><span className={`rounded-full px-2 py-0.5 text-xs ${c.enabled ? 'bg-up/15 text-up' : 'bg-white/10 text-muted'}`}>{c.enabled ? 'Trading ON' : 'Trading off'}</span>
+              {isAdmin && <button className={c.enabled ? 'btn-down !py-1.5' : 'btn-up !py-1.5'} disabled={set.isPending} onClick={() => set.mutate({ id: c.id, enabled: !c.enabled })}>{c.enabled ? 'Turn off' : 'Turn on'}</button>}</div>
+          </div>))}
+      </div>
     </div>
   );
 }

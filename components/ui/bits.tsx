@@ -1,4 +1,5 @@
 'use client';
+import { friendlyMessage } from '@/lib/friendly-error';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -21,7 +22,7 @@ export function Empty({ title, hint, href, cta }: { title: string; hint?: string
 }
 export function ErrorNote({ error }: { error: unknown }) {
   if (!error) return null;
-  return <p role="alert" className="rounded-xl border border-down/40 bg-down/10 px-3 py-2 text-sm text-down">{(error as Error).message ?? 'Something went wrong'}</p>;
+  return <p role="alert" className="rounded-xl border border-down/40 bg-down/10 px-3 py-2 text-sm text-down">{friendlyMessage(error)}</p>;
 }
 
 const RISK: Record<string, { label: string; cls: string }> = {

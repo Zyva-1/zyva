@@ -143,3 +143,73 @@ export async function getUsdPrice(mint: string): Promise<number> {
 }
 
 export const getSolUsd = () => getUsdPrice(WSOL_MINT);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Ethereum-style networks (Base, Ethereum, BNB Chain). Same data source, different chain.
+// ---------------------------------------------------------------------------------------------------------------------
+export const EVM_TRADE_CHAINS = ['base', 'ethereum', 'bsc'] as const;
+export type EvmTradeChain = (typeof EVM_TRADE_CHAINS)[number];
+export const isEvmTradeChain = (c: string): c is EvmTradeChain => (EVM_TRADE_CHAINS as readonly string[]).includes(c);
+/** Our chain name -> DexScreener's chain id (they differ only for BNB Chain). */
+const DS_CHAIN: Record<EvmTradeChain, string> = { base: 'base', ethereum: 'ethereum', bsc: 'bsc' };
+export const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
+
+export interface EvmPairInfo extends PairInfo { chain: EvmTradeChain }
+
+function toEvmPair(p: any, chain: EvmTradeChain, address?: string): EvmPairInfo | null {
+  if (!p || p.chainId !== DS_CHAIN[chain]) return null;
+  const want = address?.toLowerCase();
+  const isBase = !want || String(p.baseToken?.address).toLowerCase() === want;
+  if (!isBase) return null;   // we only list the coin side of a pair, never the paired coin
+  const tok = p.baseToken;
+  const priceUsd = Number(p.priceUsd);
+  if (!tok?.address || !Number.isFinite(priceUsd) || priceUsd <= 0) return null;
+  const base = toPair({ ...p, chainId: 'solana' }, tok.address);
+  if (!base) return null;
+  return { ...base, mint: tok.address, chain };
+}
+
+/** Highest-liquidity pair for one coin on one network. */
+export async function getEvmPair(chain: EvmTradeChain, address: string, timeoutMs?: number): Promise<EvmPairInfo | null> {
+  if (!EVM_ADDRESS.test(address)) return null;
+  const pairs = await ds<any[]>(`/tokens/v1/${DS_CHAIN[chain]}/${address}`, 3, timeoutMs);
+  const best = (pairs ?? [])
+    .filter((p) => String(p.baseToken?.address).toLowerCase() === address.toLowerCase())
+    .sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0))[0];
+  return best ? toEvmPair(best, chain, address) : null;
+}
+
+/** Many coins on one network in one request (DexScreener allows 30). */
+export async function getEvmPairs(chain: EvmTradeChain, addresses: string[]): Promise<Map<string, EvmPairInfo>> {
+  const out = new Map<string, EvmPairInfo>();
+  const list = [...new Set(addresses.filter((a) => EVM_ADDRESS.test(a)))];
+  for (let i = 0; i < list.length; i += 30) {
+    const chunk = list.slice(i, i + 30);
+    const rows = await ds<any[]>(`/tokens/v1/${DS_CHAIN[chain]}/${chunk.join(',')}`, 5, 8000).catch(() => []);
+    for (const p of rows ?? []) {
+      const a = String(p?.baseToken?.address ?? '').toLowerCase();
+      if (!a || !chunk.some((c) => c.toLowerCase() === a)) continue;
+      const info = toEvmPair(p, chain, p.baseToken.address);
+      if (info && info.liquidityUsd >= (out.get(a)?.liquidityUsd ?? -1)) out.set(a, info);
+    }
+  }
+  return out;
+}
+
+/** Search by name, symbol or contract across the networks that are switched on. */
+export async function searchEvmTokens(q: string, chains: EvmTradeChain[]): Promise<EvmPairInfo[]> {
+  if (!chains.length) return [];
+  const r = await ds<{ pairs?: any[] }>(`/latest/dex/search?q=${encodeURIComponent(q)}`, 10);
+  const seen = new Set<string>();
+  const out: EvmPairInfo[] = [];
+  for (const p of (r.pairs ?? [])) {
+    const chain = chains.find((c) => DS_CHAIN[c] === p.chainId);
+    if (!chain) continue;
+    const info = toEvmPair(p, chain, p.baseToken?.address);
+    const key = info ? `${chain}:${info.mint.toLowerCase()}` : '';
+    if (!info || seen.has(key)) continue;
+    seen.add(key);
+    out.push(info);
+  }
+  return out.sort((a, b) => b.liquidityUsd - a.liquidityUsd);
+}

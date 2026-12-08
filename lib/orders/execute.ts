@@ -1,4 +1,5 @@
 import { memo } from '@/lib/mcache';
+import { friendlyMessage } from '@/lib/friendly-error';
 import { notify } from '@/lib/notify';
 import bs58 from 'bs58';
 import {
@@ -180,7 +181,8 @@ export async function executeQuote(userId: string, quoteId: string): Promise<{ o
   const sim = await conn.simulateTransaction(unsigned, { sigVerify: false, replaceRecentBlockhash: true, commitment: 'confirmed' });
   if (sim.value.err) {
     const hint = (sim.value.logs ?? []).slice(-3).join(' | ');
-    return reject(orderId, 'SIMULATION_FAILED', `Simulation failed: ${JSON.stringify(sim.value.err)} ${hint}`);
+    console.error('[simulation failed]', orderId, JSON.stringify(sim.value.err), hint);   // the technical detail stays in our logs; the user sees plain words
+    return reject(orderId, 'SIMULATION_FAILED', friendlyMessage(`Simulation failed: ${JSON.stringify(sim.value.err)} ${hint}`));
   }
 
   let signed: VersionedTransaction;

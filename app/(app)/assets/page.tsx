@@ -9,6 +9,7 @@ import { useHideBalances } from '@/lib/client/privacy-store';
 import { useSheet, openCoin } from '@/components/wallet/sheet-store';
 import { useSwapSheet } from '@/components/trade/swap-sheet-store';
 import { useAssets, type Asset } from '@/components/home/use-assets';
+import { EvmHoldings } from '@/components/home/EvmHoldings';
 
 /** Every coin and token the user holds, each with its own actions (buy, sell, swap, deposit, withdraw). */
 export default function Assets() {
@@ -52,6 +53,7 @@ export default function Assets() {
                 </li>))}
             </ul>
           </>)}
+      <EvmHoldings hidden={hidden} />
     </div>
   );
 }

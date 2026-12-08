@@ -2,6 +2,9 @@ import { encodeFunctionData, parseAbi } from 'viem';
 import { ZyvaError } from '@/types';
 import { EVM_CHAIN_ID, evmAssets, isEvmChain } from '@/lib/chains/evm';
 import { EVM } from '@/lib/chains/balances';
+import { getAddress } from 'viem';
+import { assertTradeChainOn, erc20Meta } from '@/lib/chains/evm-trade';
+import { EVM_ADDRESS } from '@/lib/market-data/dexscreener';
 
 /**
  * Swaps on Ethereum-style networks, including cross-chain, routed by LI.FI (it finds the best path across many exchanges and bridges).
@@ -35,6 +38,17 @@ export function tokenOn(chain: string, symbol: string, destination = false) {
   return { symbol, decimals: a.decimals, address: a.contract ?? NATIVE, native: !a.contract };
 }
 
+export interface ResolvedToken { symbol: string; decimals: number; address: string; native: boolean }
+/** A listed coin by symbol (ETH, USDC…), or any coin by its contract address on a network an admin has switched on. */
+export async function resolveToken(chain: string, key: string, destination = false): Promise<ResolvedToken> {
+  if (!EVM_ADDRESS.test(key)) return tokenOn(chain, key, destination);
+  await assertTradeChainOn(chain);
+  const listed = evmAssets(chain).find((x) => x.contract?.toLowerCase() === key.toLowerCase());
+  if (listed) return { symbol: listed.symbol, decimals: listed.decimals, address: listed.contract!, native: false };
+  const m = await erc20Meta(chain, key);
+  return { symbol: m.symbol, decimals: m.decimals, address: getAddress(key), native: false };
+}
+
 export async function lifi<T>(path: string): Promise<T> {
   const headers: Record<string, string> = { accept: 'application/json' };
   if (process.env.LIFI_API_KEY) headers['x-lifi-api-key'] = process.env.LIFI_API_KEY;
@@ -45,14 +59,14 @@ export async function lifi<T>(path: string): Promise<T> {
 }
 
 export interface SwapQuote {
-  fromChain: string; toChain: string; fromSymbol: string; toSymbol: string; fromAmount: string; toAmount: string; toAmountMin: string; toDecimals: number;
+  fromChain: string; toChain: string; fromSymbol: string; toSymbol: string; fromToken?: string; toToken?: string; fromAmount: string; toAmount: string; toAmountMin: string; toDecimals: number;
   usdIn: number; usdOut: number; feeUsd: number; gasUsd: number; tool: string; etaSec: number;
   tx: { chainId: number; to: string; data: string; value: string };
   approval: { to: string; data: string } | null;
 }
 
 export async function quoteSwap(a: { fromChain: string; toChain: string; fromSymbol: string; toSymbol: string; amount: bigint; wallet: string; toWallet?: string; slippage?: number }): Promise<SwapQuote> {
-  const from = tokenOn(a.fromChain, a.fromSymbol), to = tokenOn(a.toChain, a.toSymbol, true);
+  const from = await resolveToken(a.fromChain, a.fromSymbol), to = await resolveToken(a.toChain, a.toSymbol, true);
   if (!isEvmChain(a.fromChain)) throw new ZyvaError('UNSUPPORTED_CHAIN', 'Swaps start from an Ethereum-style network', 422);
   if (a.fromChain === a.toChain && from.address === to.address) throw new ZyvaError('INVALID_SWAP', 'Pick two different coins', 422);
   const p = new URLSearchParams({
@@ -70,7 +84,7 @@ export async function quoteSwap(a: { fromChain: string; toChain: string; fromSym
   const feeUsd = (est.feeCosts ?? []).reduce((n: number, f: any) => n + Number(f.amountUSD ?? 0), 0);
   const gasUsd = (est.gasCosts ?? []).reduce((n: number, f: any) => n + Number(f.amountUSD ?? 0), 0);
   return {
-    fromChain: a.fromChain, toChain: a.toChain, fromSymbol: a.fromSymbol, toSymbol: a.toSymbol, fromAmount: a.amount.toString(), toAmount: String(est.toAmount ?? '0'), toAmountMin: String(est.toAmountMin ?? '0'), toDecimals: to.decimals,
+    fromChain: a.fromChain, toChain: a.toChain, fromSymbol: from.symbol, toSymbol: to.symbol, fromToken: from.address, toToken: to.address, fromAmount: a.amount.toString(), toAmount: String(est.toAmount ?? '0'), toAmountMin: String(est.toAmountMin ?? '0'), toDecimals: to.decimals,
     usdIn: Number(est.fromAmountUSD ?? 0), usdOut: Number(est.toAmountUSD ?? 0), feeUsd, gasUsd, tool: String(q.toolDetails?.name ?? q.tool ?? 'LI.FI'), etaSec: Number(est.executionDuration ?? 0),
     tx: { chainId: Number(r.chainId), to: r.to, data: r.data, value: '0x' + value.toString(16) },
     approval: null,
@@ -86,7 +100,7 @@ async function rpc<T>(chain: string, method: string, params: unknown[]): Promise
 
 /** If the coin being sold is a token (not the network coin), the router must be allowed to move it first. Returns the approval to send, or null. */
 export async function approvalFor(chain: string, symbol: string, owner: string, amount: bigint): Promise<{ to: string; data: string } | null> {
-  const t = tokenOn(chain, symbol);
+  const t = await resolveToken(chain, symbol);
   if (t.native) return null;
   const data = encodeFunctionData({ abi: ERC20, functionName: 'allowance', args: [owner as `0x${string}`, LIFI_DIAMOND as `0x${string}`] });
   const have = BigInt(await rpc<string>(chain, 'eth_call', [{ to: t.address, data }, 'latest']));
