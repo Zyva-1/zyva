@@ -1,3 +1,5 @@
+import { chainBalances } from '@/lib/portfolio';
+import { MIN_TRADE_USD_MICRO } from '@/lib/fees/engine';
 import { isWrapped } from '@/lib/solana/verified';
 import { PublicKey } from '@solana/web3.js';
 import { getAssociatedTokenAddressSync } from '@solana/spl-token';
@@ -111,7 +113,13 @@ export async function createQuote(r: QuoteRequest) {
     quote = await getQuote({ inputMint: r.mint, outputMint: qa.mint, amount: amountIn, slippageBps: r.slippageBps });
     const swapOut = BigInt(quote.outAmount);
     notionalMicro = usdMicroOf(swapOut, qa.decimals, qaUsd);                // USD value of the OUTPUT
-    feeQuote = computeFee({ schedule, side: 'sell', notionalUsdMicro: notionalMicro, feeBaseAmount: swapOut, feeAsset: r.quoteAsset });
+    // Selling everything you hold is always allowed, even when it is worth less than the minimum trade size.
+    let sellsAll = false;
+    if (notionalMicro < MIN_TRADE_USD_MICRO) {
+      const held = (await chainBalances(r.walletAddress).catch(() => null))?.byMint.get(r.mint) ?? 0n;
+      sellsAll = held > 0n && amountIn >= held;
+    }
+    feeQuote = computeFee({ schedule, side: 'sell', notionalUsdMicro: notionalMicro, feeBaseAmount: swapOut, feeAsset: r.quoteAsset, allowBelowMin: sellsAll });
     estOut = splitSellOutput(swapOut, feeQuote.feeAmount).userReceives;
   }
 

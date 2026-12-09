@@ -91,9 +91,13 @@ export function pickSchedule(schedules: FeeSchedule[], at: Date): FeeSchedule {
  * Lower-inclusive boundaries: $50.00 lands in T2 (0.40%).
  * Throws BELOW_MIN_SIZE under $5.00.
  */
-export function selectTier(schedule: FeeSchedule, notionalUsdMicro: bigint): FeeTier {
-  if (notionalUsdMicro < MIN_TRADE_USD_MICRO) {
-    throw new ZyvaError('BELOW_MIN_SIZE', `Minimum trade size is $${(Number(MIN_TRADE_USD_MICRO) / 1e6).toFixed(2)}`);
+export function selectTier(schedule: FeeSchedule, notionalUsdMicro: bigint, allowBelowMin = false): FeeTier {
+  if (notionalUsdMicro < MIN_TRADE_USD_MICRO && !allowBelowMin) {
+    const min = (Number(MIN_TRADE_USD_MICRO) / 1e6).toFixed(2);
+    // Show the real amount with more decimals when it would otherwise round up to the minimum (e.g. $0.998 looking like $1.00).
+    const have = Number(notionalUsdMicro) / 1e6;
+    const shown = have.toFixed(2) === min ? have.toFixed(3) : have.toFixed(2);
+    throw new ZyvaError('BELOW_MIN_SIZE', `The smallest trade is $${min}. This one is worth $${shown}, so add a little more.`);
   }
   if (notionalUsdMicro < parseUsdMicro(schedule.tiers[0].minUsd)) return schedule.tiers[0];
   for (const t of schedule.tiers) {
@@ -121,13 +125,15 @@ export interface ComputeFeeParams {
    * buys -> the input asset (SOL/USDC) total spend; sells -> the output asset (SOL/USDC) received.
    */
   feeBaseAmount: bigint;
+  /** Selling a whole balance that is worth less than the minimum is allowed, so nobody is stuck with a coin they cannot sell. */
+  allowBelowMin?: boolean;
   feeAsset: string;
 }
 
 /** fee = ceil(amount * rateBps / 10000). Ceil so the platform is never short by rounding. */
 export function computeFee(p: ComputeFeeParams): FeeQuote {
   if (p.feeBaseAmount <= 0n) throw new ZyvaError('INVALID_AMOUNT', 'Amount must be positive');
-  const tier = selectTier(p.schedule, p.notionalUsdMicro);
+  const tier = selectTier(p.schedule, p.notionalUsdMicro, p.allowBelowMin);
   const rate = BigInt(tier.rateBps);
   return {
     scheduleVersion: p.schedule.version,
