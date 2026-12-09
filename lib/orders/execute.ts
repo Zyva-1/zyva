@@ -6,7 +6,7 @@ import {
   AddressLookupTableAccount, PublicKey, SystemProgram, TransactionInstruction,
   TransactionMessage, VersionedTransaction,
 } from '@solana/web3.js';
-import { createTransferCheckedInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token';
+import { createAssociatedTokenAccountIdempotentInstruction, createTransferCheckedInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token';
 import { one, query } from '@/lib/db';
 import { env } from '@/lib/env';
 import { connection } from '@/lib/solana/connection';
@@ -133,6 +133,7 @@ export async function executeQuote(userId: string, quoteId: string): Promise<{ o
   const qa = QUOTE_ASSETS[feeAsset];
   let feeLeg = feeAmount; // what actually moves to the fee wallet (equals the quoted fee, except for a one-time seed below)
   let feeIx: TransactionInstruction;
+  let feeSetup: TransactionInstruction | null = null;
   let feeTokenAccount: string | undefined;
   if (feeAsset === 'SOL') {
     // A brand-new fee wallet can't receive less than the rent-exempt minimum (~0.00089 SOL). Catch it with a clear message, not a raw simulation error.
@@ -153,10 +154,12 @@ export async function executeQuote(userId: string, quoteId: string): Promise<{ o
     const to = getAssociatedTokenAddressSync(mint, feeOwner, true);
     feeTokenAccount = to.toBase58();
     feeIx = createTransferCheckedInstruction(from, mint, to, user, feeAmount, qa.decimals);
+    // If the fee wallet has never held this coin it has no token account yet, and the transfer would fail. This creates it only when missing (no-op otherwise).
+    feeSetup = createAssociatedTokenAccountIdempotentInstruction(user, to, feeOwner, mint);
   }
   const body = [...ixs.setup, ixs.swap, ...(ixs.cleanup ? [ixs.cleanup] : [])];
   // buys: fee comes out of the INPUT asset before the swap; sells: out of the OUTPUT asset after it
-  const ordered = q.side === 'buy' ? [feeIx, ...body] : [...body, feeIx];
+  const ordered = q.side === 'buy' ? [...(feeSetup ? [feeSetup] : []), feeIx, ...body] : [...(feeSetup ? [feeSetup] : []), ...body, feeIx];
   const all = [...ixs.computeBudget, ...ordered];
 
   try {
