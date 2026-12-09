@@ -166,7 +166,9 @@ function toEvmPair(p: any, chain: EvmTradeChain, address?: string): EvmPairInfo 
   if (!tok?.address || !Number.isFinite(priceUsd) || priceUsd <= 0) return null;
   const base = toPair({ ...p, chainId: 'solana' }, tok.address);
   if (!base) return null;
-  return { ...base, mint: tok.address, chain };
+  // Many coins have no picture in DexScreener's pair data; their own icon server often still has one.
+  const imageUrl = base.imageUrl ?? `https://dd.dexscreener.com/ds-data/tokens/${DS_CHAIN[chain]}/${String(tok.address).toLowerCase()}.png`;
+  return { ...base, imageUrl, mint: tok.address, chain };
 }
 
 /** Highest-liquidity pair for one coin on one network. */
